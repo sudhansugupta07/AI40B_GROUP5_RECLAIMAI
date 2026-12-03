@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReclaimAI – Ownership Claim & Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="claim.css">
+</head>
+<body class="claim-page">
+  <header class="nav">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">✓</span>Reclaim<b>AI</b></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html">Dashboard</a>
+      <a href="#">Report</a>
+      <a href="claim.html" class="active">Matches</a>
+      <a href="#">Search</a>
+      <a href="#">Vault</a>
+      <a href="#">Admin</a>
+    </nav>
+    <div class="nav-right">
+      <span class="dot" title="New notifications"></span>
+      <span class="avatar" aria-label="Signed in as RK">RK</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1>Ownership Claim &amp; Verification</h1>
+
+    <!-- PROGRESS -->
+    <ol class="tracker slim" id="tracker" aria-label="Claim progress"></ol>
+
+    <div class="grid">
+      <!-- CLAIM FORM -->
+      <section class="card" aria-labelledby="form-title">
+        <h2 id="form-title">Verify ownership — private questions</h2>
+
+        <form id="claimForm" novalidate>
+          <div id="questions"></div>
+
+          <label class="confirm">
+            <input type="checkbox" id="confirmBox">
+            <span>I confirm these answers are true and describe my own item.</span>
+          </label>
+          <p class="field-error" id="confirmError" hidden>Please confirm before submitting.</p>
+
+          <div class="warning" role="note">False claims are logged and may lower your trust score.</div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">Submit claim</button>
+        </form>
+
+        <!-- RESULT PANEL -->
+        <div class="result" id="result" hidden aria-live="polite"></div>
+      </section>
+
+      <!-- CLAIM SUMMARY -->
+      <aside class="card summary" aria-labelledby="sum-title">
+        <h2 id="sum-title">Claim summary</h2>
+        <figure class="photo">
+          <svg viewBox="0 0 200 140" role="img" aria-label="Black backpack">
+            <path d="M80 30c0-14 8-22 20-22s20 8 20 22" fill="none" stroke="#1d2a30" stroke-width="7" stroke-linecap="round"/>
+            <rect x="48" y="28" width="104" height="104" rx="22" fill="#1d2a30"/>
+            <rect x="70" y="74" width="60" height="30" rx="8" fill="#2d3d44"/>
+            <path d="M52 62h96" stroke="#2d3d44" stroke-width="3"/>
+          </svg>
+          <figcaption>Found backpack</figcaption>
+        </figure>
+        <dl class="facts">
+          <div><dt>Claim ID:</dt><dd id="claimId">CL-2041</dd></div>
+          <div><dt>Match confidence:</dt><dd id="matchConf">92%</dd></div>
+          <div><dt>Verification confidence:</dt><dd id="verifConf">Pending</dd></div>
+        </dl>
+        <div class="meter" aria-hidden="true"><span id="meterFill"></span></div>
+        <span class="badge">Answers are stored privately</span>
+        <span class="badge">Never shown to the finder</span>
+      </aside>
+    </div>
+
+    <p class="demo-link"><button type="button" class="btn-ghost" id="resetClaim">Reset demo</button></p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="claim.js"></script>
+</body>
+</html>
