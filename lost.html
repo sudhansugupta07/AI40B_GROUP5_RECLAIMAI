@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report a Lost Item – ReclaimAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <path d="M16 2 4 7v8c0 7.5 5 13 12 15 7-2 12-7.500 12-15V7z" fill="#f0a030"/>
+        <path d="M10 16.500l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Reclaim<b>AI</b></span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#" data-page="dashboard">Dashboard</a>
+      <a href="#" data-page="report" class="active">Report</a>
+      <a href="#" data-page="matches">Matches</a>
+      <a href="#" data-page="search">Search</a>
+      <a href="#" data-page="vault">Vault</a>
+      <a href="#" data-page="admin">Admin</a>
+    </nav>
+
+    <div class="nav-right">
+      <span class="notif-dot" id="notifDot" title="New notifications"></span>
+      <div class="avatar" id="userAvatar" title="Account">RK</div>
+    </div>
+  </header>
+
+  <!-- ===== Page ===== -->
+  <main class="page">
+    <h1 class="page-title">Report a Lost Item</h1>
+
+    <div class="layout">
+      <!-- Left: form -->
+      <form class="card form-card" id="lostForm" novalidate>
+        <div class="row two">
+          <div class="field">
+            <label for="category">Category (AI-suggested)</label>
+            <select id="category" name="category">
+              <option value="">Select category</option>
+              <option>Bag / Backpack</option>
+              <option>Electronics</option>
+              <option>Wallet / Cards</option>
+              <option>Keys</option>
+              <option>Clothing</option>
+              <option>Documents</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="datetime">Date &amp; time lost</label>
+            <input type="datetime-local" id="datetime" name="datetime" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" placeholder="Where did you lose it?" required>
+          <small class="error" data-error-for="location"></small>
+        </div>
+
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4" placeholder="Colour, size, brand, what was inside…" required></textarea>
+          <small class="error" data-error-for="description"></small>
+        </div>
+
+        <div class="field">
+          <label for="marks">Unique marks <span class="muted">(private – used for verification)</span></label>
+          <input type="text" id="marks" name="marks" placeholder="e.g. torn lining, sticker, scratch">
+        </div>
+
+        <div class="field narrow">
+          <label for="contact">Contact preference</label>
+          <select id="contact" name="contact">
+            <option>In-app messaging only</option>
+            <option>Email</option>
+            <option>Phone</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="submitBtn">Submit lost report</button>
+          <button type="button" class="btn outline" id="draftBtn">Save draft</button>
+        </div>
+      </form>
+
+      <!-- Right: photos + AI -->
+      <aside class="side">
+        <section class="card">
+          <h2 class="card-title">Photos &amp; evidence</h2>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload photos">
+            <p class="dz-main">Drag &amp; drop images here</p>
+            <p class="dz-sub">JPEG / PNG · up to 5 photos</p>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png" multiple hidden>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+        </section>
+
+        <section class="card ai-card">
+          <h2 class="card-title">AI understanding</h2>
+          <dl class="ai-list" id="aiList">
+            <div><dt>Category</dt><dd id="aiCategory">—</dd></div>
+            <div><dt>Colour</dt><dd id="aiColour">—</dd></div>
+            <div><dt>Brand</dt><dd><span id="aiBrand">—</span> <button type="button" class="link-btn" id="editBrand">(edit)</button></dd></div>
+            <div><dt>Type</dt><dd id="aiType">—</dd></div>
+            <div><dt>Distinctive</dt><dd id="aiDistinct">—</dd></div>
+          </dl>
+          <p class="ai-note">Confirm or edit before saving</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
