@@ -1,0 +1,430 @@
+
+/* GENERAL STYLING */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #252525;
+    padding: 0 12px;
+}
+
+.container {
+    max-width: 1080px;
+    min-height: 100vh;
+    margin: auto;
+    background: #f3f7f8;
+}
+
+
+/* NAVIGATION BAR */
+
+.navbar {
+    min-height: 62px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+    border-bottom: 1px solid #eee;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo h2 {
+    font-size: 20px;
+    color: #075c68;
+}
+
+.logo h2 span {
+    color: #ed9748;
+}
+
+.logo-icon {
+    background: #f3a34f;
+    color: #075c68;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #6d727c;
+    font-size: 13px;
+    padding: 23px 0;
+}
+
+nav a.active {
+    color: #075c68;
+    font-weight: bold;
+    border-bottom: 3px solid #f3a34f;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.notification {
+    height: 8px;
+    width: 8px;
+    background: #f3a34f;
+    border-radius: 50%;
+}
+
+.profile-icon {
+    background: #078b91;
+    color: white;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+
+/* MAIN CONTENT */
+
+main {
+    padding: 18px 43px 35px;
+}
+
+main h1 {
+    color: #075c68;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 27% 1fr;
+    gap: 20px;
+}
+
+
+/* LOST ITEM CARD */
+
+.lost-card {
+    background: white;
+    border: 1px solid #e5e9eb;
+    border-radius: 15px;
+    padding: 18px;
+    min-height: 480px;
+}
+
+.lost-card h3,
+.found-item h3 {
+    font-size: 12px;
+    color: #777e89;
+    margin-bottom: 10px;
+}
+
+.lost-card h2 {
+    font-size: 14px;
+    color: #26323a;
+    margin-bottom: 8px;
+}
+
+
+/* ITEM IMAGE */
+
+.item-image {
+    height: 152px;
+    background: #dceced;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 17px;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+}
+
+.image-placeholder {
+    font-size: 65px;
+}
+
+
+/* ITEM INFORMATION */
+
+.location {
+    color: #747c85;
+    font-size: 11px;
+    margin-bottom: 15px;
+}
+
+.tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.tags span {
+    background: #e8f4f3;
+    color: #176c70;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+
+/* MATCH CARD */
+
+.match-card {
+    background: white;
+    border: 1px solid #e5e9eb;
+    border-radius: 15px;
+    padding: 18px;
+}
+
+.match-top {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 24px;
+}
+
+.found-item .location {
+    margin-top: 0;
+}
+
+
+/* MATCH DETAILS */
+
+.match-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.match-heading h3 {
+    font-size: 13px;
+    color: #075c68;
+}
+
+.percentage {
+    background: #f2a04d;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+
+/* DYNAMIC PROGRESS BARS */
+
+.progress-item {
+    display: grid;
+    grid-template-columns: minmax(130px, 190px) 1fr 36px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+    font-size: 11px;
+    color: #35414a;
+}
+
+.progress-item span:last-child {
+    text-align: right;
+    color: #737d85;
+    font-weight: bold;
+}
+
+.progress {
+    height: 11px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.teal {
+    background: #13969a;
+}
+
+.orange {
+    background: #f2a04d;
+}
+
+
+/* AI EXPLANATION */
+
+.explanation {
+    background: #e9f5f5;
+    padding: 15px 17px;
+    border-radius: 12px;
+    margin-top: 10px;
+    margin-bottom: 17px;
+}
+
+.explanation h3 {
+    color: #075c68;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.explanation p {
+    color: #34434b;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* DUPLICATE NOTICE */
+
+.duplicate {
+    display: inline-block;
+    background: #fff3e8;
+    color: #b47737;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+}
+
+
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.buttons button {
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.claim-btn {
+    background: #076673;
+    color: white;
+    border: 1px solid #076673;
+}
+
+.claim-btn:hover {
+    background: #054f59;
+}
+
+.reject-btn {
+    background: white;
+    color: #075c68;
+    border: 1px solid #075c68;
+}
+
+.reject-btn:hover {
+    background: #e9f5f5;
+}
+
+.action-message {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #087b72;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media screen and (max-width: 900px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 15px;
+        padding: 15px;
+    }
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    main {
+        padding: 20px;
+    }
+
+    .content {
+        grid-template-columns: 1fr;
+    }
+
+    .lost-card {
+        min-height: auto;
+    }
+
+    .match-top {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media screen and (max-width: 500px) {
+
+    nav {
+        width: 100%;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 11px;
+        padding: 5px 0;
+    }
+
+    main h1 {
+        font-size: 19px;
+    }
+
+    .progress-item {
+        grid-template-columns: 110px 1fr 32px;
+        font-size: 9px;
+        gap: 6px;
+    }
+
+    .buttons {
+        flex-direction: column;
+    }
+
+    .buttons button {
+        width: 100%;
+    }
+
+}
