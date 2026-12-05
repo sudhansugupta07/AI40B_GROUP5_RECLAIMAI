@@ -1,1 +1,118 @@
-AI Match and Explanation - coming soon
+
+{% extends "base.html" %}
+
+{% block title %}AI Match & Explanation - ReclaimAI{% endblock %}
+
+{% block head %}
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <main>
+
+        <h1>AI Match & Explanation</h1>
+
+        <div class="content">
+
+            <!-- Lost Item Card -->
+            <section class="lost-card">
+
+                <h3>Your lost report</h3>
+
+                <div class="item-image" id="lostImage">
+                    <div class="image-placeholder">📦</div>
+                </div>
+
+                <h2 id="lostName">Loading...</h2>
+
+                <p class="location" id="lostLocation"></p>
+
+                <div class="tags" id="lostTags"></div>
+
+            </section>
+
+
+            <!-- Match Details -->
+            <section class="match-card">
+
+                <div class="match-top">
+
+                    <!-- Found Item -->
+                    <div class="found-item">
+
+                        <h3>Best potential match</h3>
+
+                        <div class="item-image" id="foundImage">
+                            <div class="image-placeholder">📦</div>
+                        </div>
+
+                        <p class="location" id="foundLocation"></p>
+
+                    </div>
+
+
+                    <!-- AI Match Scores -->
+                    <div class="match-details">
+
+                        <div class="match-heading">
+
+                            <h3>Why this matched</h3>
+
+                            <span class="percentage" id="matchPercentage">
+                                0% match
+                            </span>
+
+                        </div>
+
+                        <div id="matchMetrics"></div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- AI Explanation -->
+                <div class="explanation">
+
+                    <h3>Explanation</h3>
+
+                    <p id="explanationText">
+                        Generating explanation...
+                    </p>
+
+                </div>
+
+
+                <!-- Duplicate Report -->
+                <div class="duplicate" id="duplicateNotice">
+                    Possible duplicate report merged
+                </div>
+
+
+                <!-- Action Buttons -->
+                <div class="buttons">
+
+                    <button class="claim-btn" id="claimBtn">
+                        This is mine – Claim
+                    </button>
+
+                    <button class="reject-btn" id="rejectBtn">
+                        Not a match
+                    </button>
+
+                </div>
+
+                <p class="action-message" id="actionMessage"></p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

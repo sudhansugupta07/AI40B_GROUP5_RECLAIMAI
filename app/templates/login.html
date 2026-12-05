@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}ReclaimAI - Login{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- LEFT SECTION -->
+    <div class="left">
+
+        <div class="logo">
+            <div class="check">✓</div>
+        </div>
+
+        <h1>Reclaim<span>AI</span></h1>
+
+        <p>
+            Connecting what is lost with<br>
+            those who find it — intelligently.
+        </p>
+
+    </div>
+
+
+    <!-- RIGHT SECTION -->
+    <div class="right">
+
+        <div class="login-box">
+
+            <!-- LOGIN AND REGISTER -->
+            <div class="tabs">
+                <button type="button" class="active">Login</button>
+                <button type="button">Register</button>
+            </div>
+
+            <form method="POST">
+
+                <!-- EMAIL -->
+                <div class="input-group">
+                    <label>Email or phone</label>
+                    <input type="text" name="email" placeholder="student@college.edu.np">
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter your password">
+                </div>
+
+                <!-- ROLE -->
+                <div class="input-group">
+                    <label>Role</label>
+                    <select name="role">
+                        <option>Owner / Finder</option>
+                        <option>Administrator</option>
+                    </select>
+                </div>
+
+                <!-- EXTRA LINKS -->
+                <div class="links">
+                    <a href="#">Forgot password?</a>
+                    <a href="#">Verify email / phone</a>
+                </div>
+
+                <!-- LOGIN BUTTON -->
+                <button type="submit" class="login-btn">Log in securely</button>
+
+            </form>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                Passwords hashed · OTP verification · Role-based access
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
