@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Report a Found Item{% endblock %}
+
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/found.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1 class="page-title">Report a Found Item</h1>
+
+  <div class="layout">
+    <!-- Left: form -->
+    <form class="card form-card" id="foundForm" novalidate>
+      <div class="row two">
+        <div class="field">
+          <label for="category">Category (AI-suggested)</label>
+          <select id="category" name="category">
+            <option value="">Select category</option>
+            <option>Bag / Backpack</option>
+            <option>Electronics</option>
+            <option>Wallet / Cards</option>
+            <option>Keys</option>
+            <option>Clothing</option>
+            <option>Documents</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="datetime">Date &amp; time found</label>
+          <input type="datetime-local" id="datetime" name="datetime" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="location">Where did you find it?</label>
+        <input type="text" id="location" name="location" placeholder="e.g. Canteen, near table 4" required>
+        <small class="error" data-error-for="location"></small>
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" placeholder="Colour, type, brand… (don't include identifying marks)" required></textarea>
+        <small class="error" data-error-for="description"></small>
+        <small class="warn" id="marksWarn" hidden>
+          This looks like an identifying mark. Leave it out so the real owner can prove it's theirs.
+        </small>
+      </div>
+
+      <fieldset class="field radio-group">
+        <legend>Item is currently</legend>
+        <label class="radio">
+          <input type="radio" name="custody" value="held" checked>
+          <span>Held by me</span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="custody" value="dropped">
+          <span>Dropped at a Verified Recovery Point</span>
+        </label>
+      </fieldset>
+
+      <div class="field">
+        <label for="recovery">Recovery point</label>
+        <select id="recovery" name="recovery">
+          <option value="">Select a recovery point</option>
+          <option>Library Reception (Verified)</option>
+          <option>Main Gate Security Desk (Verified)</option>
+          <option>Admin Office (Verified)</option>
+          <option>Canteen Counter (Verified)</option>
+        </select>
+        <small class="error" data-error-for="recovery"></small>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn primary" id="submitBtn">Submit found report</button>
+      </div>
+    </form>
+
+    <!-- Right: photos + privacy tip -->
+    <aside class="side">
+      <section class="card">
+        <h2 class="card-title">Photos &amp; evidence</h2>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload photos of the item">
+          <p class="dz-main">Upload photos of the item</p>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png" multiple hidden>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+      </section>
+
+      <section class="card privacy-card">
+        <h2 class="card-title">Privacy tip for finders</h2>
+        <p>Do not publish identifying marks (stickers, scratches). ReclaimAI keeps them private to verify the real owner later.</p>
+        <span class="pill">Contact details stay hidden</span>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+{% endblock %}
