@@ -1,1 +1,80 @@
-Recovery Status - coming soon
+{% extends "base.html" %}
+{% block title %}Recovery Tracking &amp; Secure Chat{% endblock %}
+
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recovery.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="page">
+  <h1>Recovery Tracking &amp; Secure Chat</h1>
+
+  <!-- STATUS TRACKER -->
+  <section class="card" aria-labelledby="status-title">
+    <div class="card-head">
+      <h2 id="status-title">Recovery status — <span id="itemName">Black backpack</span></h2>
+      <span class="stage-pill" id="stagePill" aria-live="polite"></span>
+    </div>
+    <ol class="tracker" id="tracker"></ol>
+    <p class="stage-note" id="stageNote" aria-live="polite"></p>
+
+    <details class="demo">
+      <summary>Demo controls</summary>
+      <div class="demo-row">
+        <button class="btn-ghost" id="prevStage">‹ Previous stage</button>
+        <button class="btn-ghost" id="nextStage">Next stage ›</button>
+        <button class="btn-ghost" id="resetDemo">Reset</button>
+      </div>
+    </details>
+  </section>
+
+  <div class="grid">
+    <!-- SECURE CHAT -->
+    <section class="card chat" aria-labelledby="chat-title">
+      <div class="card-head">
+        <h2 id="chat-title">Secure chat — owner and finder</h2>
+        <span class="badge" id="contactBadge">Contact details hidden</span>
+      </div>
+      <div class="messages" id="messages" role="log" aria-live="polite"></div>
+      <div class="typing" id="typing" hidden>Finder is typing…</div>
+      <form class="composer" id="chatForm" autocomplete="off">
+        <input type="text" id="chatInput" placeholder="Type a message..." aria-label="Type a message" maxlength="300">
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </section>
+
+    <!-- HANDOVER -->
+    <aside class="card handover" aria-labelledby="handover-title">
+      <h2 id="handover-title">Safe handover point</h2>
+      <div class="map" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="pin"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#f2994a"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
+      </div>
+      <h3 id="pointName">Library Reception</h3>
+      <p class="muted">Verified recovery point · Open 9 AM – 5 PM</p>
+      <span class="badge badge-warn" id="handoverBadge">Staff will confirm handover</span>
+      <p class="slot" id="slotInfo" hidden></p>
+      <button class="btn-primary block" id="bookBtn">Book handover slot</button>
+    </aside>
+  </div>
+</main>
+
+<!-- BOOKING DIALOG -->
+<dialog id="slotDialog" aria-labelledby="dlgTitle">
+  <form method="dialog" id="slotForm">
+    <h3 id="dlgTitle">Book a handover slot</h3>
+    <p class="muted">Library Reception · 9 AM – 5 PM</p>
+    <label for="slotDay">Day</label>
+    <select id="slotDay"></select>
+    <label for="slotTime">Time</label>
+    <div class="times" id="slotTimes" role="radiogroup" aria-label="Available times"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" id="dlgCancel">Cancel</button>
+      <button type="submit" class="btn-primary" id="dlgConfirm" disabled>Confirm slot</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+{% endblock %}

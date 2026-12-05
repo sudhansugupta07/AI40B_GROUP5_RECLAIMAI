@@ -1,0 +1,30 @@
+/* Found-item page only. Shared styles live in report.css */
+
+.dropzone { min-height: 150px; }
+.dz-main { font-size: 12.5px; }
+
+/* Radio group */
+.radio-group { border: 0; padding: 0; margin: 2px 0; flex-direction: row; flex-wrap: wrap; gap: 28px; align-items: center; }
+.radio-group legend { width: 100%; font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 8px; padding: 0; }
+.radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text); }
+.radio input { appearance: none; width: 16px; height: 16px; padding: 0; border: 1.5px solid #7b8f94; border-radius: 50%; display: grid; place-content: center; background: #fff; }
+.radio input::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal-900); transform: scale(0); transition: transform .12s; }
+.radio input:checked { border-color: var(--teal-900); }
+.radio input:checked::before { transform: scale(1); }
+.radio input:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; box-shadow: none; }
+
+/* Inline warning when the description reveals identifying marks */
+.warn { color: #b25e00; font-size: 11px; }
+
+/* Privacy tip card */
+.privacy-card { background: #fdf0e3; border-color: #f2c999; }
+.privacy-card .card-title { color: #b25e00; }
+.privacy-card p { font-size: 12px; line-height: 1.6; max-width: 36ch; }
+.pill {
+  display: inline-block; margin-top: 14px; padding: 5px 16px;
+  background: #fff; color: #b25e00; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700;
+}
+
+/* Recovery point is optional while the finder holds the item */
+.field.optional label::after { content: " (optional while you hold the item)"; color: var(--muted); }

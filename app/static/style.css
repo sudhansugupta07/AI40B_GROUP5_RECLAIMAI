@@ -1,3 +1,4 @@
+body { margin: 0; font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, Arial, sans-serif; }
 /* Shared navbar used by base.html on every page. Do not edit. */
 .navbar {
     display: flex; align-items: center; justify-content: space-between;

@@ -1,0 +1,61 @@
+body { background: #e9f4f4; color: #17323a; }
+
+.dash { max-width: 1100px; margin: 0 auto; padding: 28px 28px 56px; }
+
+/* Hero */
+.hero {
+    background: linear-gradient(135deg, #07515d, #15949a);
+    color: #fff;
+    border-radius: 18px;
+    padding: 38px 40px;
+}
+.hero h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.hero p { font-size: 14px; opacity: .92; margin-bottom: 22px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-btn {
+    padding: 11px 22px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    text-decoration: none; color: #fff; border: 1.5px solid rgba(255,255,255,.7);
+    transition: background .15s;
+}
+.hero-btn:hover { background: rgba(255,255,255,.15); }
+.hero-btn.primary { background: #f0a030; border-color: #f0a030; color: #fff; }
+.hero-btn.primary:hover { background: #d98d22; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 30px; }
+.stat {
+    background: #fff; border: 1px solid #cfe0e2; border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 4px;
+}
+.stat .num { font-size: 26px; font-weight: 800; color: #0b4f5c; }
+.stat .label { font-size: 12px; color: #6b8389; }
+
+/* Feature cards */
+.section-title { font-size: 17px; font-weight: 700; color: #0b4f5c; margin-bottom: 14px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.feature {
+    background: #fff; border: 1px solid #cfe0e2; border-radius: 14px;
+    padding: 22px; text-decoration: none; color: inherit;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.feature:hover {
+    transform: translateY(-3px); border-color: #8cc6c9;
+    box-shadow: 0 8px 20px rgba(15, 106, 121, .12);
+}
+.feature .icon {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border-radius: 12px; background: #dcefee; font-size: 22px; margin-bottom: 14px;
+}
+.feature h3 { font-size: 14px; font-weight: 700; color: #0b4f5c; margin-bottom: 6px; }
+.feature p { font-size: 12px; line-height: 1.55; color: #6b8389; }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+    .dash { padding: 18px 14px 40px; }
+    .hero { padding: 26px 22px; }
+    .cards, .stats { grid-template-columns: 1fr; }
+}

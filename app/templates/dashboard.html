@@ -1,15 +1,70 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
 {% block content %}
-<div style="padding: 24px 32px;">
-    <h2>ReclaimAI Dashboard</h2>
-    <ul>
-        <li><a href="{{ url_for('report_lost.index') }}">Report a lost item</a></li>
-        <li><a href="{{ url_for('report_found.index') }}">Report a found item</a></li>
-        <li><a href="{{ url_for('ai_match.index') }}">AI match and explanation</a></li>
-        <li><a href="{{ url_for('ownership.index') }}">Ownership claim</a></li>
-        <li><a href="{{ url_for('recovery.index') }}">Recovery status</a></li>
-    </ul>
-</div>
+<main class="dash">
+
+    <section class="hero">
+        <h1>Welcome back, RK</h1>
+        <p>Connecting what is lost with those who find it, intelligently.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('report_lost.index') }}" class="hero-btn primary">Report a lost item</a>
+            <a href="{{ url_for('report_found.index') }}" class="hero-btn">Report a found item</a>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat"><span class="num">3</span><span class="label">Active reports</span></div>
+        <div class="stat"><span class="num">2</span><span class="label">AI matches</span></div>
+        <div class="stat"><span class="num">1</span><span class="label">Claims in progress</span></div>
+        <div class="stat"><span class="num">5</span><span class="label">Items recovered</span></div>
+    </section>
+
+    <h2 class="section-title">What would you like to do?</h2>
+
+    <section class="cards">
+
+        <a class="feature" href="{{ url_for('report_lost.index') }}">
+            <span class="icon">🔎</span>
+            <h3>Report a lost item</h3>
+            <p>Describe what you lost and where. Our AI starts looking right away.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('report_found.index') }}">
+            <span class="icon">📦</span>
+            <h3>Report a found item</h3>
+            <p>Handed something in? Log it safely without revealing identifying marks.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('ai_match.index') }}">
+            <span class="icon">✨</span>
+            <h3>AI match and explanation</h3>
+            <p>See the best potential match and why the AI thinks it belongs to you.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('ownership.index') }}">
+            <span class="icon">🛡️</span>
+            <h3>Ownership claim</h3>
+            <p>Answer private questions to prove the item is really yours.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('recovery.index') }}">
+            <span class="icon">💬</span>
+            <h3>Recovery status</h3>
+            <p>Track your item, chat securely and book a safe handover slot.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('search.index') }}">
+            <span class="icon">🗺️</span>
+            <h3>Search, filters and map</h3>
+            <p>Browse every lost and found item and see where it was reported.</p>
+        </a>
+
+    </section>
+
+</main>
 {% endblock %}

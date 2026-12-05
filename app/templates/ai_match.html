@@ -1,19 +1,17 @@
-
 {% extends "base.html" %}
-
-{% block title %}AI Match & Explanation - ReclaimAI{% endblock %}
+{% block title %}ReclaimAI - AI Match &amp; Explanation{% endblock %}
 
 {% block head %}
-<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ai_match.css') }}">
 {% endblock %}
 
 {% block content %}
-
 <div class="container">
 
+    <!-- Main Content -->
     <main>
 
-        <h1>AI Match & Explanation</h1>
+        <h1>AI Match &amp; Explanation</h1>
 
         <div class="content">
 
@@ -114,5 +112,4 @@
     </main>
 
 </div>
-
 {% endblock %}

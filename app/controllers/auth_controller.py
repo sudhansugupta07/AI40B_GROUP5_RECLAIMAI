@@ -8,6 +8,7 @@ class AuthController:
 
     def login(self):
         if request.method == "POST":
+            # TODO (Sunday): check email/password against the database
             return redirect(url_for("auth.dashboard"))
         return render_template("login.html")
 
