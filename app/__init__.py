@@ -5,6 +5,7 @@ from app.routes.report_found_routes import ReportFoundRoutes
 from app.routes.ownership_routes import OwnershipRoutes
 from app.routes.recovery_routes import RecoveryRoutes
 from app.routes.ai_match_routes import AiMatchRoutes
+from app.routes.search_routes import SearchRoutes
 
 
 def create_app():
@@ -17,5 +18,6 @@ def create_app():
     app.register_blueprint(OwnershipRoutes().register())
     app.register_blueprint(RecoveryRoutes().register())
     app.register_blueprint(AiMatchRoutes().register())
+    app.register_blueprint(SearchRoutes().register())
 
     return app

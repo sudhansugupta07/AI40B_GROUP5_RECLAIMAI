@@ -20,8 +20,8 @@
         <nav class="nav-links" aria-label="Main">
             <a href="{{ url_for('auth.dashboard') }}" class="{{ 'active' if ep == 'auth.dashboard' }}">Dashboard</a>
             <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') }}">Report</a>
-            <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep == 'ai_match.index' }}">Matches</a>
-            <a href="#">Search</a>
+            <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep in ['ai_match.index', 'ownership.index'] }}">Matches</a>
+            <a href="{{ url_for('search.index') }}" class="{{ 'active' if ep == 'search.index' }}">Search</a>
             <a href="#">Vault</a>
             <a href="#">Admin</a>
         </nav>
