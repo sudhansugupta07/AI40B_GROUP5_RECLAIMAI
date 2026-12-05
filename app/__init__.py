@@ -1,12 +1,21 @@
 from flask import Flask
 from app.routes.auth_routes import AuthRoutes
+from app.routes.report_lost_routes import ReportLostRoutes
+from app.routes.report_found_routes import ReportFoundRoutes
+from app.routes.ownership_routes import OwnershipRoutes
+from app.routes.recovery_routes import RecoveryRoutes
+from app.routes.ai_match_routes import AiMatchRoutes
 
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object("config")
 
-    auth_routes = AuthRoutes()
-    app.register_blueprint(auth_routes.register())
+    app.register_blueprint(AuthRoutes().register())
+    app.register_blueprint(ReportLostRoutes().register())
+    app.register_blueprint(ReportFoundRoutes().register())
+    app.register_blueprint(OwnershipRoutes().register())
+    app.register_blueprint(RecoveryRoutes().register())
+    app.register_blueprint(AiMatchRoutes().register())
 
     return app

@@ -11,5 +11,6 @@ class AuthRoutes:
     def register(self):
         self.bp.route("/")(self.controller.home)
         self.bp.route("/login", methods=["GET", "POST"])(self.controller.login)
+        self.bp.route("/dashboard")(self.controller.dashboard)
 
         return self.bp

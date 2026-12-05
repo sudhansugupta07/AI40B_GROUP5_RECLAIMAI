@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div style="padding: 24px 32px;">
+    <h2>ReclaimAI Dashboard</h2>
+    <ul>
+        <li><a href="{{ url_for('report_lost.index') }}">Report a lost item</a></li>
+        <li><a href="{{ url_for('report_found.index') }}">Report a found item</a></li>
+        <li><a href="{{ url_for('ai_match.index') }}">AI match and explanation</a></li>
+        <li><a href="{{ url_for('ownership.index') }}">Ownership claim</a></li>
+        <li><a href="{{ url_for('recovery.index') }}">Recovery status</a></li>
+    </ul>
+</div>
+{% endblock %}

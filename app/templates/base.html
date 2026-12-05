@@ -3,19 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Reclaim AI{% endblock %}</title>
+    <title>{% block title %}ReclaimAI{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head %}{% endblock %}
 </head>
 <body>
 
-    <!-- Header -->
-    <nav class="navbar">
-        <div class="nav-brand">Reclaim AI</div>
-    </nav>
+    {% block nav %}
+    <header class="navbar">
+        <a href="{{ url_for('auth.dashboard') }}" class="brand">
+            <span class="brand-mark">✓</span>
+            <span>Reclaim<b>AI</b></span>
+        </a>
 
-    <div class="container">
-        {% block content %}{% endblock %}
-    </div>
+        {% set ep = request.endpoint or '' %}
+        <nav class="nav-links" aria-label="Main">
+            <a href="{{ url_for('auth.dashboard') }}" class="{{ 'active' if ep == 'auth.dashboard' }}">Dashboard</a>
+            <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') }}">Report</a>
+            <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep == 'ai_match.index' }}">Matches</a>
+            <a href="#">Search</a>
+            <a href="#">Vault</a>
+            <a href="#">Admin</a>
+        </nav>
+
+        <div class="nav-right">
+            <span class="notif-dot"></span>
+            <div class="avatar">RK</div>
+        </div>
+    </header>
+    {% endblock %}
+
+    {% block content %}{% endblock %}
 
 </body>
 </html>
