@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Photos &amp; Evidence{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}">
+{% endblock %}
+
+{% block content %}
+{# Sample photos for the demo. Change this list to [] to see the "no photos yet" state. #}
+{% set photos = [
+    {"label": "backpack-front.jpg", "before": "2.4 MB", "after": "180 KB", "saved": 92, "icon": "🎒", "tone": "a"},
+    {"label": "backpack-side.jpg", "before": "3.1 MB", "after": "214 KB", "saved": 93, "icon": "🎒", "tone": "b"},
+    {"label": "tag-closeup.png", "before": "1.8 MB", "after": "96 KB", "saved": 95, "icon": "🏷️", "tone": "c"}
+] %}
+{% set max_photos = 5 %}
+
+<main class="ev-page">
+
+    <h1>Photos &amp; Evidence</h1>
+    <p class="subtitle">Clear photos help our AI match your report and help staff verify the real owner.</p>
+
+    <div class="ev-layout">
+
+        <!-- LEFT: upload + photos -->
+        <div class="ev-main">
+
+            <!-- UPLOAD -->
+            <section class="card">
+                <h2>Add photos</h2>
+
+                <label class="dropzone" for="photos">
+                    <span class="dz-icon">📷</span>
+                    <span class="dz-title">Choose JPEG or PNG images</span>
+                    <span class="dz-sub">Select several at once · up to {{ max_photos }} photos · compressed automatically</span>
+                    <input type="file" id="photos" name="photos" accept="image/jpeg,image/png" multiple>
+                </label>
+                <button type="button" class="btn-solid">Upload photos</button>
+            </section>
+
+            <!-- UPLOADED PHOTOS -->
+            <section class="card">
+                <div class="card-head">
+                    <h2>Your photos</h2>
+                    <span class="counter">{{ photos|length }} / {{ max_photos }}</span>
+                </div>
+
+                {% if photos %}
+                <div class="photo-grid">
+                    {% for p in photos %}
+                    <figure class="photo-tile">
+                        <div class="ph tone-{{ p.tone }}">{{ p.icon }}</div>
+                        <figcaption>
+                            <strong>{{ p.label }}</strong>
+                            <span class="size">{{ p.before }} → {{ p.after }} <em>(-{{ p.saved }}%)</em></span>
+                        </figcaption>
+
+                        <div class="tile-actions">
+                            <button type="button" class="btn-danger">Delete</button>
+
+                            <details class="replace">
+                                <summary>Replace</summary>
+                                <div class="replace-box">
+                                    <input type="file" accept="image/jpeg,image/png">
+                                    <button type="button" class="btn-small">Save new photo</button>
+                                </div>
+                            </details>
+                        </div>
+                    </figure>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty">
+                    <div class="empty-icon">🖼️</div>
+                    <p>No photos yet. Add at least one to complete your report.</p>
+                </div>
+                {% endif %}
+            </section>
+
+        </div>
+
+        <!-- RIGHT: summary + checklist -->
+        <aside class="ev-side">
+
+            <section class="card">
+                <h2>Report summary</h2>
+                <dl class="facts">
+                    <div><dt>Item</dt><dd>Black backpack</dd></div>
+                    <div><dt>Type</dt><dd>Lost report</dd></div>
+                    <div><dt>Status</dt><dd><span class="status draft">Draft</span></dd></div>
+                </dl>
+
+                <h3>Checklist</h3>
+                <ul class="checklist">
+                    <li class="{{ 'ok' if photos else 'todo' }}">At least one photo uploaded</li>
+                    <li class="ok">Photos are compressed automatically</li>
+                    <li class="ok">JPEG and PNG supported</li>
+                </ul>
+
+                <button type="button" class="btn-solid full" {% if not photos %}disabled{% endif %}>Mark report complete</button>
+                {% if not photos %}
+                <p class="hint">Add at least one photo to turn this on.</p>
+                {% endif %}
+            </section>
+
+            <section class="card tips">
+                <h2>Tips for good photos</h2>
+                <ul>
+                    <li>Use good light and a plain background.</li>
+                    <li>Show the whole item, then close-ups of brand and details.</li>
+                    <li>Keep identifying marks for the private verification step.</li>
+                </ul>
+            </section>
+
+        </aside>
+
+    </div>
+
+</main>
+{% endblock %}
