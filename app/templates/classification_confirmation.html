@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Report Submitted{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/classification.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="found-page confirm-page">
+
+    <section class="confirm-hero">
+        <div class="confirm-tick">✓</div>
+        <h1>Found report submitted</h1>
+        <p>Thank you. Keep this reference number to track your report.</p>
+        <div class="ref-box">{{ report.reference }}</div>
+        <div class="queue-status"><span class="live-dot"></span> Queued for AI matching</div>
+    </section>
+
+    <section class="form-card">
+        <h2>Report summary</h2>
+        <dl class="summary">
+            <div><dt>Category</dt><dd>{{ report.category }}</dd></div>
+            <div><dt>Description</dt><dd>{{ report.description }}</dd></div>
+            <div><dt>Found at</dt><dd>{{ report.location }}</dd></div>
+            <div><dt>Date and time found</dt><dd>{{ report.found_at }}</dd></div>
+            <div><dt>Item is</dt><dd>{{ report.custody }}{% if report.recovery_point %}: {{ report.recovery_point }}{% endif %}</dd></div>
+            <div><dt>Submitted</dt><dd>{{ report.submitted_at }}</dd></div>
+        </dl>
+    </section>
+
+    <div class="confirm-actions">
+        <a href="{{ url_for('classification.index') }}" class="btn-outline">Report another item</a>
+        <a href="{{ url_for('auth.dashboard') }}" class="btn-solid">Back to dashboard</a>
+    </div>
+
+</main>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Report a Found Item{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/classification.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="found-page">
+
+    <h1>Report a Found Item</h1>
+    <p class="subtitle">Thank you for helping. Tell us what you found and where it is now, and the rightful owner gets a chance to reclaim it.</p>
+
+    <form method="POST" action="{{ url_for('classification.submit') }}" class="found-form" novalidate>
+
+        <section class="form-card">
+            <h2>About the item</h2>
+
+            <div class="field {{ 'has-error' if errors.category }}">
+                <label for="category">Category <span class="req">*</span></label>
+                <select id="category" name="category" required>
+                    <option value="">Choose a category</option>
+                    {% for c in categories %}
+                    <option value="{{ c }}" {{ 'selected' if form.category == c }}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+                {% if errors.category %}<small class="error-text">{{ errors.category }}</small>{% endif %}
+            </div>
+
+            <div class="field {{ 'has-error' if errors.description }}">
+                <label for="description">Description <span class="req">*</span></label>
+                <textarea id="description" name="description" rows="4" maxlength="500" required
+                          placeholder="Colour, brand, size, condition. Leave out private marks the owner should prove.">{{ form.description }}</textarea>
+                {% if errors.description %}<small class="error-text">{{ errors.description }}</small>{% endif %}
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2>Where and when</h2>
+
+            <div class="field-row">
+                <div class="field {{ 'has-error' if errors.location }}">
+                    <label for="location">Discovery location <span class="req">*</span></label>
+                    <input type="text" id="location" name="location" value="{{ form.location }}" maxlength="120"
+                           placeholder="e.g. Library, second floor" required>
+                    {% if errors.location %}<small class="error-text">{{ errors.location }}</small>{% endif %}
+                </div>
+
+                <div class="field {{ 'has-error' if errors.found_at }}">
+                    <label for="found_at">Date and time found <span class="req">*</span></label>
+                    <input type="datetime-local" id="found_at" name="found_at" value="{{ form.found_at }}" max="{{ now_value }}" required>
+                    {% if errors.found_at %}<small class="error-text">{{ errors.found_at }}</small>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2>Where is the item now?</h2>
+
+            <div class="field {{ 'has-error' if errors.custody }}">
+                <div class="choice-row">
+                    <label class="choice">
+                        <input type="radio" name="custody" value="personal" {{ 'checked' if form.custody == 'personal' }}>
+                        <span><strong>I am holding it</strong><br>You keep it safe until the owner is verified.</span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="custody" value="recovery_point" {{ 'checked' if form.custody == 'recovery_point' }}>
+                        <span><strong>I dropped it at a recovery point</strong><br>Staff keep it safe for the owner.</span>
+                    </label>
+                </div>
+                {% if errors.custody %}<small class="error-text">{{ errors.custody }}</small>{% endif %}
+            </div>
+
+            <div class="field {{ 'has-error' if errors.recovery_point }}">
+                <label for="recovery_point">Recovery point <span class="hint">(only needed if you dropped it off)</span></label>
+                <select id="recovery_point" name="recovery_point">
+                    <option value="">Choose a recovery point</option>
+                    {% for p in recovery_points %}
+                    <option value="{{ p }}" {{ 'selected' if form.recovery_point == p }}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+                {% if errors.recovery_point %}<small class="error-text">{{ errors.recovery_point }}</small>{% endif %}
+            </div>
+        </section>
+
+        <div class="submit-bar">
+            <p>Your report is queued for AI matching as soon as you submit it.</p>
+            <button type="submit" class="submit-btn">Submit found report</button>
+        </div>
+
+    </form>
+</main>
+{% endblock %}

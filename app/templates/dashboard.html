@@ -19,7 +19,7 @@
 
     <section class="stats">
         <div class="stat"><span class="num">3</span><span class="label">Active reports</span></div>
-        <div class="stat"><span class="num">2</span><span class="label">AI matches</span></div>
+        <div class="stat"><span class="num">4</span><span class="label">AI matches</span></div>
         <div class="stat"><span class="num">1</span><span class="label">Claims in progress</span></div>
         <div class="stat"><span class="num">5</span><span class="label">Items recovered</span></div>
     </section>
@@ -38,6 +38,18 @@
             <span class="icon">📦</span>
             <h3>Report a found item</h3>
             <p>Handed something in? Log it safely without revealing identifying marks.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('classification.index') }}">
+            <span class="icon">🏷️</span>
+            <h3>AI item classification</h3>
+            <p>Found something? Log it with a category, location and time so the owner can reclaim it.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('upload.index') }}">
+            <span class="icon">📷</span>
+            <h3>Photos and evidence</h3>
+            <p>Upload photos of your item to improve matching and speed up claim checks.</p>
         </a>
 
         <a class="feature" href="{{ url_for('ai_match.index') }}">
@@ -62,11 +74,6 @@
             <span class="icon">🗺️</span>
             <h3>Search, filters and map</h3>
             <p>Browse every lost and found item and see where it was reported.</p>
-        </a>
-        <a class="feature" href="{{ url_for('upload.index') }}">
-           <span class="icon">📷</span>
-           <h3>Photos and evidence</h3>
-           <p>Upload photos of your item to improve matching and speed up claim checks.</p>
         </a>
 
     </section>
