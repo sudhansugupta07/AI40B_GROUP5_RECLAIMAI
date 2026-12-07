@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, flash, redirect, url_for
 from app.routes.auth_routes import AuthRoutes
 from app.routes.report_lost_routes import ReportLostRoutes
 from app.routes.report_found_routes import ReportFoundRoutes
@@ -6,6 +6,7 @@ from app.routes.ownership_routes import OwnershipRoutes
 from app.routes.recovery_routes import RecoveryRoutes
 from app.routes.ai_match_routes import AiMatchRoutes
 from app.routes.search_routes import SearchRoutes
+from app.routes.upload_routes import UploadRoutes
 
 
 def create_app():
@@ -19,5 +20,11 @@ def create_app():
     app.register_blueprint(RecoveryRoutes().register())
     app.register_blueprint(AiMatchRoutes().register())
     app.register_blueprint(SearchRoutes().register())
+    app.register_blueprint(UploadRoutes().register())
+
+    @app.errorhandler(413)
+    def too_large(error):
+        flash("Upload too large. Keep the total under 16 MB.", "error")
+        return redirect(url_for("upload.index"))
 
     return app

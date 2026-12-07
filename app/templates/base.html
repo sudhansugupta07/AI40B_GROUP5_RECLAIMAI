@@ -24,6 +24,7 @@
             <a href="{{ url_for('search.index') }}" class="{{ 'active' if ep == 'search.index' }}">Search</a>
             <a href="#">Vault</a>
             <a href="#">Admin</a>
+            <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') or ep.startswith('upload.') }}">Report</a>
         </nav>
 
         <div class="nav-right">

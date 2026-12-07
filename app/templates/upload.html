@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Photos and Evidence{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/upload.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="upload-page">
+
+    <h1>Photos and Evidence</h1>
+    <p class="subtitle">Clear photos help the AI match your report more accurately and make ownership claims easier to verify.</p>
+
+    <!-- UPLOAD BOX -->
+    <section class="upload-card">
+        <form method="POST" action="{{ url_for('upload.upload') }}" enctype="multipart/form-data" class="upload-form">
+            <div class="drop-zone">
+                <div class="drop-icon">📷</div>
+                <strong>Choose photos to upload</strong>
+                <p>JPEG or PNG. You can select several at once. Images are compressed automatically.</p>
+                <input type="file" name="photos" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple>
+            </div>
+            <button type="submit" class="upload-btn">Upload selected photos</button>
+        </form>
+        <p class="upload-note">{{ images|length }} of {{ max_images }} images used. At least one is required to complete the report.</p>
+    </section>
+
+    <!-- UPLOADED IMAGES -->
+    <div class="results-head">
+        <h2>Your images</h2>
+        <span>You can delete or replace any image before submitting</span>
+    </div>
+
+    {% if images %}
+    <section class="image-grid">
+        {% for img in images %}
+        <article class="image-card">
+            <img src="{{ url_for('static', filename='uploads/' ~ img.file) }}" alt="{{ img.name }}">
+
+            <div class="image-info">
+                <h3 title="{{ img.name }}">{{ img.name }}</h3>
+                <p>{{ img.size_kb }} KB after compression</p>
+            </div>
+
+            <div class="image-actions">
+                <details class="replace-box">
+                    <summary class="btn-outline">Replace</summary>
+                    <form method="POST" action="{{ url_for('upload.replace', image_id=img.id) }}" enctype="multipart/form-data">
+                        <input type="file" name="photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+                        <button type="submit" class="btn-solid">Save replacement</button>
+                    </form>
+                </details>
+
+                <form method="POST" action="{{ url_for('upload.delete', image_id=img.id) }}">
+                    <button type="submit" class="btn-danger">Delete</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+    {% else %}
+    <section class="empty-state">
+        <div class="empty-icon">🖼️</div>
+        <h3>No images uploaded yet</h3>
+        <p>Add at least one photo of the item before completing your report.</p>
+    </section>
+    {% endif %}
+
+    <!-- COMPLETE -->
+    <section class="complete-bar">
+        <div>
+            <strong>Ready to finish?</strong>
+            <p>A report can only be marked complete once it has at least one image.</p>
+        </div>
+        <form method="POST" action="{{ url_for('upload.complete') }}">
+            <button type="submit" class="complete-btn">Complete report</button>
+        </form>
+    </section>
+
+</main>
+{% endblock %}
