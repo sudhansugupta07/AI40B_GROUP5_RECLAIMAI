@@ -1,0 +1,2 @@
+.ax-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ax-wide{grid-column:1/-1}
