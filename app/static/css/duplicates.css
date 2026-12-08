@@ -1,0 +1,5 @@
+.dup-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dup-side{background:#f9fafb;border-radius:10px;padding:12px}.dup-side h4{margin:0 0 6px}
+.dup-meta{color:#6b7280;font-size:.85rem;line-height:1.6}
+.dup-factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.dup-actions{display:flex;gap:8px}
