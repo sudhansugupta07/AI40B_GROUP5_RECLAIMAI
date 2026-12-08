@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Roles & Access{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/roles.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Access Levels &amp; Roles</h1>
+  <p class="rc-sub">Each account has exactly one primary role. Menus and pages adapt to it automatically.</p>
+
+  {% if demo %}
+  <div class="rc-card roles-switcher">
+    <strong>Preview as:</strong>
+    {% for r in roles %}<a class="rc-btn sm {{ '' if r==role else 'sec' }}" href="{{ url_for('roles.switch_role', role=r) }}">{{ r|capitalize }}</a>{% endfor %}
+    <span class="rc-badge blue">Demo mode</span>
+  </div>
+  {% endif %}
+
+  <div class="rc-card"><h3>Users</h3>
+    <div class="rc-table-wrap"><table class="rc-table">
+      <tr><th>Name</th><th>Email</th><th>Current role</th><th>Change role</th></tr>
+      {% for u in users %}<tr>
+        <td>{{ u.name }}</td><td>{{ u.email }}</td><td><span class="rc-badge blue">{{ u.role }}</span></td>
+        <td><form method="post" action="{{ url_for('roles.assign_role', user_id=u.id) }}" class="rc-inline">
+          <select name="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if r==u.role }}>{{ r }}</option>{% endfor %}</select>
+          <button class="rc-btn sm">Save</button></form></td></tr>{% endfor %}
+    </table></div>
+  </div>
+
+  <div class="rc-card"><h3>Access matrix</h3>
+    <div class="rc-table-wrap"><table class="rc-table roles-matrix">
+      <tr><th>Action</th>{% for r in roles %}<th>{{ r }}</th>{% endfor %}</tr>
+      {% for action, allowed in matrix %}<tr><td>{{ action }}</td>
+        {% for r in roles %}<td>{{ '✔' if r in allowed else '—' }}</td>{% endfor %}</tr>{% endfor %}
+    </table></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,3 @@
+.roles-switcher{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.roles-matrix td:not(:first-child),.roles-matrix th:not(:first-child){text-align:center}
+.roles-matrix td{color:#16a34a;font-weight:700}
