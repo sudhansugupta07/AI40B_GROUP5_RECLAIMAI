@@ -19,7 +19,7 @@
   {% elif result %}
     <div class="rc-card vf-result {{ 'vf-pass' if result.passed else 'vf-fail' }}">
       <h2>{{ '✅ Verified' if result.passed else '❌ Verification failed' }}</h2>
-      <div class="rc-bar"><span style="width:{{ result.confidence }}%"></span></div>
+      <progress class="rc-progress" value="{{ result.confidence }}" max="100"></progress>
       <p>Verification confidence: <b>{{ result.confidence }}%</b>. {% if result.wrong %}{{ result.wrong }} incorrect answer(s) lowered your score.{% endif %}</p>
       {% if result.passed %}<p>Your claim moves to staff review. Secure messaging unlocks once it is approved.</p>
       {% else %}<a class="rc-btn" href="{{ url_for('verification.start', claim_id=claim.id) }}">Try again</a>{% endif %}
