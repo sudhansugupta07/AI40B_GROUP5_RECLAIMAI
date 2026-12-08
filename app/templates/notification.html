@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Match Alerts{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Match Alerts</h1>
+  <p class="rc-sub">You are notified whenever a potential match passes your alert threshold.</p>
+  <div class="nt-layout">
+    <div>
+      <div class="nt-toolbar">
+        <a class="rc-btn sm {{ '' if show=='all' else 'sec' }}" href="?show=all">All</a>
+        <a class="rc-btn sm {{ '' if show=='unread' else 'sec' }}" href="?show=unread">Unread</a>
+        <form method="post" action="{{ url_for('notifications.mark_all') }}" class="rc-inline"><button class="rc-btn sm sec">Mark all read</button></form>
+      </div>
+      {% for n in items %}<div class="rc-card nt-item {{ '' if n.read else 'nt-unread' }}">
+        <div><strong>{{ n.title }}</strong> <span class="rc-badge {{ 'green' if n.score>=80 else 'amber' }}">{{ n.score }}%</span><br>
+          <span>{{ n.text }}</span><br><small>{{ n.created }}</small></div>
+        <div>
+          <a class="rc-btn sm" href="{{ url_for('matching.index') }}">View match</a>
+          {% if not n.read %}<form method="post" action="{{ url_for('notifications.mark_read', nid=n.id) }}" class="rc-inline"><button class="rc-btn sm sec">Mark read</button></form>{% endif %}
+        </div></div>
+      {% else %}<div class="rc-card rc-empty">No alerts yet. We will tell you as soon as something matches.</div>{% endfor %}
+    </div>
+    <div class="rc-card rc-form"><h3>Alert settings</h3>
+      <form method="post" action="{{ url_for('notifications.save_settings') }}">
+        <label>Alert sensitivity (only alert above)</label>
+        <select name="threshold">{% for t in [40, 50, 60, 70, 80, 90] %}<option value="{{ t }}" {{ 'selected' if t == settings.threshold }}>{{ t }}%</option>{% endfor %}</select>
+        <label><input type="checkbox" name="email" {{ 'checked' if settings.email }} style="width:auto"> Also send by email</label>
+        <p><button class="rc-btn">Save</button></p>
+      </form></div>
+  </div>
+</div>
+{% endblock %}
