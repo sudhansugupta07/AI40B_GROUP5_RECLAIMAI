@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Attribute Extraction{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/attribute_extraction.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Attribute Extraction</h1>
+  <p class="rc-sub">Describe the item (a photo is optional). We pick out colour, brand, model and distinguishing marks so matching uses more than keywords.</p>
+
+  <form method="post" action="{{ url_for('attributes.analyse') }}" enctype="multipart/form-data" class="rc-card rc-form">
+    <label>Item description</label>
+    <textarea name="description" rows="4" placeholder="e.g. Black Samsung Galaxy S21 with a cracked corner and a cat sticker">{{ text }}</textarea>
+    <label>Photo (optional, JPEG/PNG)</label>
+    <input type="file" name="photo" accept="image/jpeg,image/png">
+    <p><button class="rc-btn">Extract attributes</button></p>
+  </form>
+
+  {% if extracted %}
+  <form method="post" action="{{ url_for('attributes.confirm') }}" class="rc-card rc-form">
+    <h3>Review extracted attributes <span class="rc-badge blue">{{ extracted.found }}/5 found</span></h3>
+    <p class="rc-sub">Please confirm or correct these before saving.</p>
+    <div class="ax-grid">
+      <div><label>Category</label><input name="category" value="{{ extracted.category }}"></div>
+      <div><label>Colour</label><input name="colour" value="{{ extracted.colour }}">{% if extracted.image_colour %}<small>Photo colour: {{ extracted.image_colour }}</small>{% endif %}</div>
+      <div><label>Brand</label><input name="brand" value="{{ extracted.brand }}"></div>
+      <div><label>Model</label><input name="model" value="{{ extracted.model }}"></div>
+      <div class="ax-wide"><label>Distinguishing marks</label><input name="marks" value="{{ extracted.marks }}"></div>
+    </div>
+    <p><button class="rc-btn ok">Confirm &amp; save</button></p>
+  </form>
+  {% endif %}
+
+  {% if saved %}
+  <div class="rc-card"><h3>Saved attributes (this session)</h3>
+    <div class="rc-table-wrap"><table class="rc-table">
+      <tr><th>Category</th><th>Colour</th><th>Brand</th><th>Model</th><th>Marks</th></tr>
+      {% for s in saved %}<tr><td>{{ s.category }}</td><td>{{ s.colour }}</td><td>{{ s.brand }}</td><td>{{ s.model }}</td><td>{{ s.marks }}</td></tr>{% endfor %}
+    </table></div></div>
+  {% endif %}
+</div>
+{% endblock %}
