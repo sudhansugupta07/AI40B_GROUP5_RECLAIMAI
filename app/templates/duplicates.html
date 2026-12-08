@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Duplicate Reports{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/duplicates.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Possible Duplicate Reports</h1>
+  <p class="rc-sub">Reports with very similar category, description, location and time are flagged. Confirm to merge, or keep them separate.</p>
+  {% for p in pairs %}
+  <div class="rc-card dup-card">
+    <div class="dup-head">
+      <span class="rc-badge {{ 'amber' if p.decision.status=='pending' else 'green' }}">{{ p.decision.status|capitalize }}</span>
+      <strong>{{ p.score }}% similar</strong>
+    </div>
+    <div class="rc-grid">
+      {% for r in (p.a, p.b) %}<div class="dup-side">
+        <h4>{{ r.id }} <small>({{ r.type }})</small></h4>
+        <p>{{ r.description }}</p>
+        <p class="dup-meta">📍 {{ r.location }}<br>🕒 {{ r.when }}<br>👤 {{ users[r.user_id].name }}</p>
+      </div>{% endfor %}
+    </div>
+    <div class="dup-factors">
+      {% for name, val in p.parts.items() %}<div><small>{{ name }} {{ val }}%</small><progress class="rc-progress" value="{{ val }}" max="100"></progress></div>{% endfor %}
+    </div>
+    {% if p.decision.status == 'pending' %}
+    <form method="post" action="{{ url_for('duplicates.decide', key=p.key) }}" class="dup-actions">
+      <button name="decision" value="confirm" class="rc-btn ok">Confirm &amp; merge</button>
+      <button name="decision" value="separate" class="rc-btn sec">Keep separate</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}<div class="rc-card rc-empty">No duplicate reports found. 🎉</div>{% endfor %}
+</div>
+{% endblock %}
