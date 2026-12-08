@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Ownership Verification{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/verification.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Ownership Verification</h1>
+  <p class="rc-sub">Answer private questions only the real owner would know. Your answers are never shown to the finder.</p>
+
+  {% if not claim %}
+    {% for c in claims %}<div class="rc-card vf-row">
+      <div><strong>{{ c.id }} - {{ c.item }}</strong><br><small>Ref {{ c.reference }}</small></div>
+      <div><span class="rc-badge {{ 'green' if c.status=='Verified' else 'red' if 'Failed' in c.status else 'amber' }}">{{ c.status }}</span>
+        {% if c.confidence is not none %}<span class="rc-badge blue">{{ c.confidence }}% confidence</span>{% endif %}
+        <a class="rc-btn sm" href="{{ url_for('verification.start', claim_id=c.id) }}">{{ 'Retry' if c.attempts else 'Start' }}</a></div>
+    </div>{% else %}<div class="rc-card rc-empty">You have no claims to verify. Submit a claim on a matched item first.</div>{% endfor %}
+  {% elif result %}
+    <div class="rc-card vf-result {{ 'vf-pass' if result.passed else 'vf-fail' }}">
+      <h2>{{ '✅ Verified' if result.passed else '❌ Verification failed' }}</h2>
+      <div class="rc-bar"><span style="width:{{ result.confidence }}%"></span></div>
+      <p>Verification confidence: <b>{{ result.confidence }}%</b>. {% if result.wrong %}{{ result.wrong }} incorrect answer(s) lowered your score.{% endif %}</p>
+      {% if result.passed %}<p>Your claim moves to staff review. Secure messaging unlocks once it is approved.</p>
+      {% else %}<a class="rc-btn" href="{{ url_for('verification.start', claim_id=claim.id) }}">Try again</a>{% endif %}
+      <a class="rc-btn sec" href="{{ url_for('verification.index') }}">Back to claims</a>
+    </div>
+  {% else %}
+    <form method="post" action="{{ url_for('verification.submit', claim_id=claim.id) }}" class="rc-card rc-form">
+      <h3>{{ claim.item }} <small>({{ claim.id }})</small></h3>
+      {% for q in questions %}<label>{{ loop.index }}. {{ q.text }}</label><input name="{{ q.key }}" required autocomplete="off">{% endfor %}
+      <p class="vf-note">🔒 Questions use details that are not visible in the public listing.</p>
+      <button class="rc-btn">Submit answers</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
