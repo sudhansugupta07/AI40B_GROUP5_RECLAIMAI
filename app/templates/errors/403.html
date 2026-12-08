@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Access Denied{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page"><div class="rc-card rc-empty">
+  <h1>403 - Access denied</h1>
+  <p>Your role (<span class="rc-badge blue">{{ role }}</span>) is not allowed to open this page.</p>
+  <a class="rc-btn sm" href="{{ url_for('auth.dashboard') }}">Back to dashboard</a>
+</div></div>
+{% endblock %}

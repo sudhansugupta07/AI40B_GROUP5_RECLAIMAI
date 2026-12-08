@@ -19,11 +19,13 @@
         {% set ep = request.endpoint or '' %}
         <nav class="nav-links" aria-label="Main">
             <a href="{{ url_for('auth.dashboard') }}" class="{{ 'active' if ep == 'auth.dashboard' }}">Dashboard</a>
-            <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') or ep.startswith('upload.') or ep.startswith('classification.') }}">Report</a>
-            <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep in ['ai_match.index', 'ownership.index'] }}">Matches</a>
+            <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') or ep.startswith('upload.') or ep.startswith('classification.') or ep.startswith('attributes.') }}">Report</a>
+            <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep in ['ai_match.index', 'ownership.index'] or ep.startswith('matching.') }}">Matches</a>
             <a href="{{ url_for('search.index') }}" class="{{ 'active' if ep == 'search.index' }}">Search</a>
             <a href="#">Vault</a>
-            <a href="#">Admin</a>
+            {% if current_role == 'admin' %}
+            <a href="{{ url_for('roles.roles_page') }}" class="{{ 'active' if ep.startswith('roles.') }}">Admin</a>
+            {% endif %}
         </nav>
 
         <div class="nav-right">

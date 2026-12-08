@@ -76,6 +76,27 @@
             <p>Browse every lost and found item and see where it was reported.</p>
         </a>
 
+        <!-- ===== Week 1-2 additions ===== -->
+        <a class="feature" href="{{ url_for('matching.index') }}">
+            <span class="icon">🤝</span>
+            <h3>Lost-found AI matching</h3>
+            <p>See every lost report ranked against found items with a 0-100% score.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('attributes.index') }}">
+            <span class="icon">🧬</span>
+            <h3>Attribute extraction</h3>
+            <p>Pull colour, brand, model and marks out of a description or photo.</p>
+        </a>
+
+        {% if current_role == 'admin' %}
+        <a class="feature" href="{{ url_for('roles.roles_page') }}">
+            <span class="icon">👥</span>
+            <h3>Roles and access</h3>
+            <p>Assign one primary role to every account.</p>
+        </a>
+        {% endif %}
+
     </section>
 
 </main>
