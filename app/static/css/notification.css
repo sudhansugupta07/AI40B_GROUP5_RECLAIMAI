@@ -1,0 +1,5 @@
+.nt-layout{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:800px){.nt-layout{grid-template-columns:1fr}}
+.nt-toolbar{display:flex;gap:8px;margin-bottom:12px}
+.nt-item{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.nt-unread{border-left:4px solid #0f6a79;background:#eaf6f8}
