@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Recovery Points{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recovery_points.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Safe Recovery Points</h1>
+  <p class="rc-sub">Hand items over at trusted, verified locations - never in ad-hoc private meetings.</p>
+
+  <div class="rc-grid">
+    {% for p in points %}<div class="rc-card rp-card">
+      <span class="rc-badge {{ 'green' if p.verified else 'amber' }}">{{ 'Verified' if p.verified else 'Pending verification' }}</span>
+      <h3>{{ p.name }}</h3>
+      <p>📍 {{ p.address }}<br>🏷 {{ p.type }}<br>📞 {{ p.phone }}</p>
+      <a class="rc-btn sm sec" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ p.lat }}&mlon={{ p.lng }}#map=16/{{ p.lat }}/{{ p.lng }}">View on map</a>
+      {% if role == 'admin' %}<form method="post" action="{{ url_for('recovery_points.toggle_verify', point_id=p.id) }}" class="rc-inline">
+        <button class="rc-btn sm {{ 'sec' if p.verified else 'ok' }}">{{ 'Unverify' if p.verified else 'Verify' }}</button></form>{% endif %}
+    </div>{% endfor %}
+  </div>
+
+  {% if role in ('user','finder','admin') %}
+  <div class="rc-card rc-form"><h3>Schedule a handover</h3>
+    <form method="post" action="{{ url_for('recovery_points.schedule_handover') }}">
+      <label>Claim</label><select name="claim_id">{% for c in claims %}<option value="{{ c.id }}">{{ c.id }} - {{ c.item }}</option>{% endfor %}</select>
+      <label>Verified recovery point</label><select name="point_id" required>{% for p in verified %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+      <label>Date &amp; time</label><input type="datetime-local" name="when" required>
+      <p><button class="rc-btn">Schedule</button></p>
+    </form></div>
+  {% endif %}
+
+  <div class="rc-card" id="handovers"><h3>Handovers</h3>
+    <div class="rc-table-wrap"><table class="rc-table">
+      <tr><th>#</th><th>Claim</th><th>Point</th><th>When</th><th>Status</th><th></th></tr>
+      {% for h in handovers %}<tr><td>{{ h.id }}</td><td>{{ h.claim }}</td><td>{{ h.point }}</td><td>{{ h.when }}</td>
+        <td><span class="rc-badge {{ 'green' if h.status=='Completed' else 'blue' }}">{{ h.status }}</span></td>
+        <td>{% if role in ('staff','admin') and h.status != 'Completed' %}<form method="post" action="{{ url_for('recovery_points.confirm_handover', handover_id=h.id) }}"><button class="rc-btn sm ok">Confirm handover</button></form>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="6" class="rc-empty">No handovers scheduled.</td></tr>{% endfor %}
+    </table></div></div>
+
+  {% if role == 'admin' %}
+  <div class="rc-card rc-form"><h3>Register a new recovery point</h3>
+    <form method="post" action="{{ url_for('recovery_points.add_point') }}" class="rp-addform">
+      <div><label>Name</label><input name="name" required></div><div><label>Address</label><input name="address" required></div>
+      <div><label>Type</label><select name="type"><option>Police</option><option>Community</option><option>Campus</option><option>Shop</option></select></div>
+      <div><label>Contact</label><input name="phone" required></div>
+      <div><button class="rc-btn">Add point</button></div>
+    </form></div>
+  {% endif %}
+</div>
+{% endblock %}
