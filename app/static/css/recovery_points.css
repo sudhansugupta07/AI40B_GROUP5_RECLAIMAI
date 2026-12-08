@@ -1,0 +1,2 @@
+.rp-card h3{margin:8px 0}
+.rp-addform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;align-items:end}
