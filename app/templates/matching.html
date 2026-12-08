@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}AI Matching{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/matching.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Lost &amp; Found AI Matching</h1>
+  <p class="rc-sub">Every lost report is compared with found reports on category, description, location and time. Matches are ranked by a 0-100% score.</p>
+
+  <form method="post" action="{{ url_for('matching.rematch') }}" class="rc-card rc-form mt-bar">
+    <div><label>Show matches above</label>
+      <select name="threshold">{% for t in [30, 40, 50, 55, 60, 70, 80, 90] %}<option value="{{ t }}" {{ 'selected' if t == threshold }}>{{ t }}%</option>{% endfor %}</select></div>
+    <div><button class="rc-btn">Re-run matching</button></div>
+    <div class="mt-weights">Weights: {% for k, v in weights.items() %}<span class="rc-badge">{{ k }} {{ (v*100)|int }}%</span> {% endfor %}</div>
+  </form>
+
+  {% for g in groups %}
+  <div class="rc-card">
+    <h3>Lost: {{ g.lost.id }} <small>- {{ g.lost.description }}</small></h3>
+    <p class="mt-meta">📍 {{ g.lost.location }} · 🕒 {{ g.lost.when }}</p>
+    {% for m in g.matches %}
+    <div class="mt-match">
+      <div class="mt-head"><strong>Found {{ m.found.id }}</strong> <span class="rc-badge {{ 'green' if m.score >= 80 else 'amber' }}">{{ m.score }}% match</span></div>
+      <p>{{ m.found.description }}<br><span class="mt-meta">📍 {{ m.found.location }} · time gap {{ m.gap }} h</span></p>
+      <div class="mt-factors">
+        {% for name, val in m.factors.items() %}<div><small>{{ name }} {{ val }}%</small><progress class="rc-progress" value="{{ val }}" max="100"></progress></div>{% endfor %}
+      </div>
+      <a class="rc-btn sm" href="{{ url_for('verification.index') }}">This is mine - verify</a>
+    </div>
+    {% else %}<p class="rc-empty">No matches above {{ threshold }}% yet. Try lowering the threshold.</p>{% endfor %}
+  </div>
+  {% else %}<div class="rc-card rc-empty">No lost reports to match.</div>{% endfor %}
+</div>
+{% endblock %} 

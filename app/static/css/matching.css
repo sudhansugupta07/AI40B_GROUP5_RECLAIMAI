@@ -1,0 +1,6 @@
+.mt-bar{display:flex;gap:16px;align-items:end;flex-wrap:wrap}
+.mt-weights{flex-basis:100%}
+.mt-meta{color:#4b6268;font-size:.85rem}
+.mt-match{background:#f3f8f9;border-radius:10px;padding:12px;margin-top:10px}
+.mt-head{display:flex;gap:10px;align-items:center}
+.mt-factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0}
