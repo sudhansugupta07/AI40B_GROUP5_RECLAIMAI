@@ -1,0 +1,4 @@
+.vf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.vf-note{color:#6b7280;font-size:.85rem}
+.vf-pass{border-left:5px solid #16a34a}.vf-fail{border-left:5px solid #dc2626}
+.vf-result .rc-btn{margin-right:6px}
