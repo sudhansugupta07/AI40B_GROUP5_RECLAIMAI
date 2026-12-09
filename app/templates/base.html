@@ -19,17 +19,19 @@
         {% set ep = request.endpoint or '' %}
         <nav class="nav-links" aria-label="Main">
             <a href="{{ url_for('auth.dashboard') }}" class="{{ 'active' if ep == 'auth.dashboard' }}">Dashboard</a>
-            <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') or ep.startswith('upload.') or ep.startswith('classification.') or ep.startswith('attributes.') }}">Report</a>
-            <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep in ['ai_match.index', 'ownership.index'] or ep.startswith('matching.') }}">Matches</a>
+            <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') or ep.startswith('upload.') or ep.startswith('classification.') or ep.startswith('attributes.') or ep.startswith('duplicates.') }}">Report</a>
+            <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep in ['ai_match.index', 'ownership.index'] or ep.startswith('matching.') or ep.startswith('verification.') or ep.startswith('photo_compare.') }}">Matches</a>
             <a href="{{ url_for('search.index') }}" class="{{ 'active' if ep == 'search.index' }}">Search</a>
+            <a href="{{ url_for('recovery_points.index') }}" class="{{ 'active' if ep.startswith('recovery_points.') }}">Recovery Points</a>
+            <a href="{{ url_for('notifications.index') }}" class="{{ 'active' if ep.startswith('notifications.') }}">Alerts{% if unread_alerts %} ({{ unread_alerts }}){% endif %}</a>
             <a href="#">Vault</a>
             {% if current_role == 'admin' %}
-            <a href="{{ url_for('roles.roles_page') }}" class="{{ 'active' if ep.startswith('roles.') }}">Admin</a>
+            <a href="{{ url_for('moderation.index') }}" class="{{ 'active' if ep.startswith('moderation.') or ep.startswith('roles.') }}">Admin</a>
             {% endif %}
         </nav>
 
         <div class="nav-right">
-            <span class="notif-dot"></span>
+            {% if unread_alerts %}<span class="notif-dot"></span>{% endif %}
             <div class="avatar">RK</div>
         </div>
     </header>
