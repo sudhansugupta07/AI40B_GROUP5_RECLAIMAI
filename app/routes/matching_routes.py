@@ -1,11 +1,19 @@
 from flask import Blueprint
-from app.controllers import matching_controller as c
-from app.controllers.roles_controller import login_required
+from app.controllers.matching_controller import MatchingController
+from app.controllers.roles_controller import AccessControl
 
 
 class MatchingRoutes:
+
+    def __init__(self):
+        self.bp = Blueprint("matching", __name__)
+        self.controller = MatchingController()
+        self.access = AccessControl()
+
     def register(self):
-        bp = Blueprint("matching", __name__)
-        bp.add_url_rule("/matching", "index", login_required(c.index))
-        bp.add_url_rule("/matching/rematch", "rematch", login_required(c.rematch), methods=["POST"])
-        return bp
+        login_required = self.access.login_required
+
+        self.bp.route("/matching")(login_required(self.controller.index))
+        self.bp.route("/matching/rematch", methods=["POST"])(login_required(self.controller.rematch))
+
+        return self.bp

@@ -1,12 +1,19 @@
 from flask import Blueprint
-from app.controllers import roles_controller as c
+from app.controllers.roles_controller import RolesController, AccessControl
 
 
 class RolesRoutes:
+
+    def __init__(self):
+        self.bp = Blueprint("roles", __name__)
+        self.controller = RolesController()
+        self.access = AccessControl()
+
     def register(self):
-        bp = Blueprint("roles", __name__)
-        admin = c.role_required("admin")
-        bp.add_url_rule("/roles", "roles_page", admin(c.roles_page))
-        bp.add_url_rule("/roles/<int:user_id>/assign", "assign_role", admin(c.assign_role), methods=["POST"])
-        bp.add_url_rule("/switch-role/<role>", "switch_role", c.switch_role)       # demo only
-        return bp
+        admin_only = self.access.role_required("admin")
+
+        self.bp.route("/roles")(admin_only(self.controller.roles_page))
+        self.bp.route("/roles/<int:user_id>/assign", methods=["POST"])(admin_only(self.controller.assign_role))
+        self.bp.route("/switch-role/<role>")(self.controller.switch_role)      # demo only
+
+        return self.bp
