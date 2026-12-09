@@ -8,7 +8,7 @@ from app.routes.ai_match_routes import AiMatchRoutes
 from app.routes.search_routes import SearchRoutes
 from app.routes.upload_routes import UploadRoutes
 from app.routes.classification_routes import ClassificationRoutes
-from app.routes.new_features import register_new_features          # NEW (week 1-2 features)
+from app.routes.new_features import NewFeatures                    # NEW (week 1-2 features)
 
 
 def create_app():
@@ -24,7 +24,7 @@ def create_app():
     app.register_blueprint(SearchRoutes().register())
     app.register_blueprint(UploadRoutes().register())
     app.register_blueprint(ClassificationRoutes().register())
-    register_new_features(app)                                      # NEW (week 1-2 features)
+    NewFeatures().register(app)                                     # NEW (week 1-2 features)
 
     @app.errorhandler(413)
     def too_large(error):

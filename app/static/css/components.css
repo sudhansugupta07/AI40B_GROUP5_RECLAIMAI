@@ -1,0 +1,24 @@
+/* Shared look for the new ReClaim AI pages (rc- prefix, will not clash with style.css) */
+.rc-page{max-width:1100px;margin:24px auto;padding:0 28px;color:#0b2e35}
+.rc-page h1{font-size:1.6rem;margin:0 0 4px}.rc-sub{color:#4b6268;margin:0 0 20px}
+.rc-card{background:#fff;border:1px solid #cfe0e2;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.rc-btn{display:inline-block;border:0;border-radius:8px;padding:8px 14px;background:#0f6a79;color:#fff;cursor:pointer;font-size:.9rem;text-decoration:none}
+.rc-btn:hover{background:#0b4f5c}.rc-btn.sec{background:#cfe0e2;color:#111}.rc-btn.danger{background:#dc2626}.rc-btn.ok{background:#16a34a}.rc-btn.sm{padding:4px 10px;font-size:.8rem}
+.rc-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600;background:#cfe0e2;color:#374151}
+.rc-badge.green{background:#dcfce7;color:#166534}.rc-badge.red{background:#fee2e2;color:#991b1b}.rc-badge.amber{background:#fef3c7;color:#92400e}.rc-badge.blue{background:#dff1f3;color:#0b4f5c}
+.rc-table{width:100%;border-collapse:collapse;font-size:.9rem}.rc-table th,.rc-table td{padding:9px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.rc-table th{background:#f3f8f9;font-weight:600}.rc-table-wrap{overflow-x:auto}
+.rc-alert{padding:10px 14px;border-radius:10px;background:#fff4e0;color:#7a4a00;margin-bottom:14px}
+.rc-form label{display:block;font-weight:600;margin:10px 0 4px}.rc-form input,.rc-form select,.rc-form textarea{width:100%;padding:8px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box}
+.rc-bar{height:10px;background:#cfe0e2;border-radius:999px;overflow:hidden}.rc-bar>span{display:block;height:100%;background:#0f6a79}
+.rc-empty{text-align:center;color:#4b6268;padding:30px}
+.rc-inline{display:inline}
+
+.rc-subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.badge{background:#f08a30;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px}
+
+.rc-progress{width:100%;height:10px;border:0;border-radius:999px;overflow:hidden;background:#cfe0e2;accent-color:#0f6a79;display:block}
+.rc-progress::-webkit-progress-bar{background:#cfe0e2}
+.rc-progress::-webkit-progress-value{background:#0f6a79;border-radius:999px}
+.rc-progress::-moz-progress-bar{background:#0f6a79;border-radius:999px}
