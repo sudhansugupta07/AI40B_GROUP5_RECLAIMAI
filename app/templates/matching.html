@@ -27,10 +27,10 @@
       <div class="mt-factors">
         {% for name, val in m.factors.items() %}<div><small>{{ name }} {{ val }}%</small><progress class="rc-progress" value="{{ val }}" max="100"></progress></div>{% endfor %}
       </div>
-      <a class="rc-btn sm" href="{{ url_for('verification.index') }}">This is mine - verify</a>
+      <a class="rc-btn sm" href="{{ url_for('ownership.index') }}">This is mine - start a claim</a>
     </div>
     {% else %}<p class="rc-empty">No matches above {{ threshold }}% yet. Try lowering the threshold.</p>{% endfor %}
   </div>
   {% else %}<div class="rc-card rc-empty">No lost reports to match.</div>{% endfor %}
 </div>
-{% endblock %} 
+{% endblock %}
