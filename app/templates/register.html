@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}ReclaimAI - Register{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- LEFT SECTION -->
+    <div class="left">
+
+        <div class="logo">
+            <div class="check">✓</div>
+        </div>
+
+        <h1>Reclaim<span>AI</span></h1>
+
+        <p>
+            Connecting what is lost with<br>
+            those who find it — intelligently.
+        </p>
+
+    </div>
+
+
+    <!-- RIGHT SECTION -->
+    <div class="right">
+
+        <div class="login-box">
+
+            <!-- LOGIN AND REGISTER -->
+            <div class="tabs">
+                <button type="button" onclick="location.href='{{ url_for('auth.login') }}'">Login</button>
+                <button type="button" class="active">Register</button>
+            </div>
+
+            {% if error %}<div role="alert" style="background:#fdecea;color:#b3261e;border:1px solid #f5c2be;padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:14px;">{{ error }}</div>{% endif %}
+            <form method="POST">
+                <div class="input-group"><label>Full name</label>
+                    <input type="text" name="name" value="{{ form.name }}" required></div>
+                <div class="input-group"><label>Email</label>
+                    <input type="email" name="email" value="{{ form.email }}" placeholder="student@college.edu.np" required></div>
+                <div class="input-group"><label>Phone (optional)</label>
+                    <input type="text" name="phone" value="{{ form.phone }}"></div>
+                <div class="input-group"><label>Password</label>
+                    <input type="password" name="password" minlength="8" placeholder="At least 8 characters" required></div>
+                <div class="input-group"><label>I want to</label>
+                    <select name="role">
+                        <option value="user" {{ 'selected' if form.role == 'user' }}>Report lost items</option>
+                        <option value="finder" {{ 'selected' if form.role == 'finder' }}>Report found items</option>
+                    </select></div>
+                <button type="submit" class="login-btn">Create account</button>
+            </form>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                Passwords hashed · OTP verification · Role-based access
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

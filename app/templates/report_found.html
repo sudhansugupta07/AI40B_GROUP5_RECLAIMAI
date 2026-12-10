@@ -15,38 +15,35 @@
 
   <div class="layout">
     <!-- Left: form -->
-    <form class="card form-card" id="foundForm" novalidate>
+    <form class="card form-card" id="foundForm" method="post" action="{{ url_for('report_found.submit') }}" enctype="multipart/form-data" novalidate>
       <div class="row two">
         <div class="field">
           <label for="category">Category (AI-suggested)</label>
-          <select id="category" name="category">
+          <select id="category" name="category" class="{{ 'invalid' if errors.category }}">
             <option value="">Select category</option>
-            <option>Bag / Backpack</option>
-            <option>Electronics</option>
-            <option>Wallet / Cards</option>
-            <option>Keys</option>
-            <option>Clothing</option>
-            <option>Documents</option>
-            <option>Other</option>
+            {% for c in categories %}<option value="{{ c }}" {{ 'selected' if form.category == c }}>{{ c }}</option>
+            {% endfor %}
           </select>
+          <small class="error" data-error-for="category">{{ errors.category }}</small>
         </div>
         <div class="field">
           <label for="datetime">Date &amp; time found</label>
-          <input type="datetime-local" id="datetime" name="datetime" required>
+          <input type="datetime-local" id="datetime" name="datetime" value="{{ form.datetime }}" class="{{ 'invalid' if errors.datetime }}" required>
+          <small class="error" data-error-for="datetime">{{ errors.datetime }}</small>
         </div>
       </div>
 
       <div class="field">
         <label for="location">Where did you find it?</label>
-        <input type="text" id="location" name="location" placeholder="e.g. Canteen, near table 4" required>
-        <small class="error" data-error-for="location"></small>
+        <input type="text" id="location" name="location" value="{{ form.location }}" class="{{ 'invalid' if errors.location }}" placeholder="e.g. Canteen, near table 4" required>
+        <small class="error" data-error-for="location">{{ errors.location }}</small>
       </div>
 
       <div class="field">
         <label for="description">Description</label>
-        <textarea id="description" name="description" rows="4" placeholder="Colour, type, brand… (don't include identifying marks)" required></textarea>
-        <small class="error" data-error-for="description"></small>
-        <small class="warn" id="marksWarn" hidden>
+        <textarea id="description" name="description" rows="4" class="{{ 'invalid' if errors.description }}" placeholder="Colour, type, brand… (don't include identifying marks)" required>{{ form.description }}</textarea>
+        <small class="error" data-error-for="description">{{ errors.description }}</small>
+        <small class="warn" id="marksWarn" {{ '' if warn_marks else 'hidden' }}>
           This looks like an identifying mark. Leave it out so the real owner can prove it's theirs.
         </small>
       </div>
@@ -54,25 +51,23 @@
       <fieldset class="field radio-group">
         <legend>Item is currently</legend>
         <label class="radio">
-          <input type="radio" name="custody" value="held" checked>
+          <input type="radio" name="custody" value="held" {{ 'checked' if form.custody != 'dropped' }}>
           <span>Held by me</span>
         </label>
         <label class="radio">
-          <input type="radio" name="custody" value="dropped">
+          <input type="radio" name="custody" value="dropped" {{ 'checked' if form.custody == 'dropped' }}>
           <span>Dropped at a Verified Recovery Point</span>
         </label>
       </fieldset>
 
       <div class="field">
         <label for="recovery">Recovery point</label>
-        <select id="recovery" name="recovery">
+        <select id="recovery" name="recovery" class="{{ 'invalid' if errors.recovery }}">
           <option value="">Select a recovery point</option>
-          <option>Library Reception (Verified)</option>
-          <option>Main Gate Security Desk (Verified)</option>
-          <option>Admin Office (Verified)</option>
-          <option>Canteen Counter (Verified)</option>
+          {% for p in points %}<option value="{{ p.id }}" {{ 'selected' if form.recovery == p.id|string }}>{{ p.name }}{{ ' (Verified)' if p.verified }}</option>
+          {% endfor %}
         </select>
-        <small class="error" data-error-for="recovery"></small>
+        <small class="error" data-error-for="recovery">{{ errors.recovery }}</small>
       </div>
 
       <div class="actions">
@@ -86,7 +81,7 @@
         <h2 class="card-title">Photos &amp; evidence</h2>
         <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload photos of the item">
           <p class="dz-main">Upload photos of the item</p>
-          <input type="file" id="fileInput" accept="image/jpeg,image/png" multiple hidden>
+          <input type="file" id="fileInput" name="photos" form="foundForm" accept="image/jpeg,image/png" multiple hidden>
         </div>
         <div class="thumbs" id="thumbs"></div>
       </section>
@@ -100,5 +95,5 @@
   </div>
 </main>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
 {% endblock %}

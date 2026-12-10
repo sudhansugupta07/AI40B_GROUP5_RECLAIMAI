@@ -1,4 +1,6 @@
+import os
 from flask import Flask, flash, redirect, url_for
+from app.database import Database
 from app.routes.auth_routes import AuthRoutes
 from app.routes.report_lost_routes import ReportLostRoutes
 from app.routes.report_found_routes import ReportFoundRoutes
@@ -14,6 +16,8 @@ from app.routes.new_features import NewFeatures                    # NEW (week 1
 def create_app():
     app = Flask(__name__)
     app.config.from_object("config")
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    app.teardown_appcontext(Database.close)
 
     app.register_blueprint(AuthRoutes().register())
     app.register_blueprint(ReportLostRoutes().register())

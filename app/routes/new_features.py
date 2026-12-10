@@ -1,14 +1,26 @@
 from app.routes.roles_routes import RolesRoutes
 from app.routes.matching_routes import MatchingRoutes
 from app.routes.attribute_extraction_routes import AttributeExtractionRoutes
-from app.routes.duplicate_routes import DuplicateRoutes
-from app.routes.moderation_routes import ModerationRoutes
-from app.routes.recovery_points_routes import RecoveryPointsRoutes
-from app.routes.photo_compare_routes import PhotoCompareRoutes
+from importlib import import_module
+from flask import Blueprint
 from app.routes.notification_routes import NotificationRoutes
 from app.routes.verification_routes import VerificationRoutes
 from app.controllers.roles_controller import RolesController, AccessControl
 from app.controllers.notification_controller import NotificationController
+
+
+def _optional_routes(module, class_name, blueprint_name):
+    """Load a routes class if its file exists; otherwise return a placeholder so nav links still work."""
+    try:
+        return getattr(import_module(f"app.routes.{module}"), class_name)()
+    except ModuleNotFoundError:
+        class Placeholder:
+            def register(self):
+                bp = Blueprint(blueprint_name, f"placeholder_{blueprint_name}")
+                bp.route(f"/{blueprint_name.replace('_', '-')}", endpoint="index")(
+                    lambda: (f"The {blueprint_name.replace('_', ' ')} page is not installed in this project yet.", 200))
+                return bp
+        return Placeholder()
 
 
 class NewFeatures:
@@ -17,8 +29,11 @@ class NewFeatures:
     def __init__(self):
         self.routes = [
             RolesRoutes(), MatchingRoutes(), AttributeExtractionRoutes(),                    # weeks 1-2
-            DuplicateRoutes(), ModerationRoutes(), RecoveryPointsRoutes(),                   # Sprint 3
-            PhotoCompareRoutes(), NotificationRoutes(), VerificationRoutes(),
+            _optional_routes("duplicate_routes", "DuplicateRoutes", "duplicates"),           # Sprint 3
+            _optional_routes("moderation_routes", "ModerationRoutes", "moderation"),
+            _optional_routes("recovery_points_routes", "RecoveryPointsRoutes", "recovery_points"),
+            _optional_routes("photo_compare_routes", "PhotoCompareRoutes", "photo_compare"),
+            NotificationRoutes(), VerificationRoutes(),
         ]
         self.roles_controller = RolesController()
         self.notifications = NotificationController()

@@ -11,23 +11,29 @@
 <main class="page">
   <h1>Recovery Tracking &amp; Secure Chat</h1>
 
+  {% if not case %}
+  <section class="card"><p>No recovery in progress yet. Once an ownership claim is verified it appears here.
+    <a href="{{ url_for('ownership.index') }}">Go to ownership claim</a></p></section>
+  {% else %}
+
   <!-- STATUS TRACKER -->
   <section class="card" aria-labelledby="status-title">
     <div class="card-head">
-      <h2 id="status-title">Recovery status — <span id="itemName">Black backpack</span></h2>
-      <span class="stage-pill" id="stagePill" aria-live="polite"></span>
+      <h2 id="status-title">Recovery status — <span id="itemName">{{ case.category }}</span></h2>
+      <span class="stage-pill" id="stagePill" aria-live="polite">{{ stages[case.stage - 1] }}</span>
     </div>
-    <ol class="tracker" id="tracker"></ol>
-    <p class="stage-note" id="stageNote" aria-live="polite"></p>
+    <ol class="tracker" id="tracker">
+      {% for name in stages %}
+      <li class="step {{ 'done' if loop.index < case.stage else ('current' if loop.index == case.stage) }}"><span class="node"></span>{{ name }}</li>
+      {% endfor %}
+    </ol>
+    <p class="stage-note" id="stageNote" aria-live="polite">{{ note }}</p>
 
-    <details class="demo">
-      <summary>Demo controls</summary>
-      <div class="demo-row">
-        <button class="btn-ghost" id="prevStage">‹ Previous stage</button>
-        <button class="btn-ghost" id="nextStage">Next stage ›</button>
-        <button class="btn-ghost" id="resetDemo">Reset</button>
-      </div>
-    </details>
+    {% if is_staff and case.stage == 3 %}
+    <form method="post" action="{{ url_for('recovery.confirm_handover', case_id=case.id) }}" class="demo-row">
+      <button class="btn-primary" type="submit">Confirm handover (staff)</button>
+    </form>
+    {% endif %}
   </section>
 
   <div class="grid">
@@ -37,12 +43,19 @@
         <h2 id="chat-title">Secure chat — owner and finder</h2>
         <span class="badge" id="contactBadge">Contact details hidden</span>
       </div>
-      <div class="messages" id="messages" role="log" aria-live="polite"></div>
-      <div class="typing" id="typing" hidden>Finder is typing…</div>
-      <form class="composer" id="chatForm" autocomplete="off">
-        <input type="text" id="chatInput" placeholder="Type a message..." aria-label="Type a message" maxlength="300">
+      <div class="messages" id="messages" role="log" aria-live="polite">
+        {% for m in messages %}
+        <div class="msg {{ 'system' if m.kind == 'system' else ('me' if m.sender_id == user_id else 'them') }}">
+          {{ m.body }}<time>{{ m.created_at.strftime('%d %b, %H:%M') }}</time>
+        </div>
+        {% endfor %}
+      </div>
+      {% if case.stage < 4 %}
+      <form class="composer" id="chatForm" method="post" action="{{ url_for('recovery.send_message', case_id=case.id) }}" autocomplete="off">
+        <input type="text" id="chatInput" name="message" placeholder="Type a message..." aria-label="Type a message" maxlength="300">
         <button type="submit" class="btn-primary">Send</button>
       </form>
+      {% endif %}
     </section>
 
     <!-- HANDOVER -->
@@ -51,30 +64,47 @@
       <div class="map" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="pin"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#f2994a"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
       </div>
-      <h3 id="pointName">Library Reception</h3>
+      <h3 id="pointName">{{ case.point_name or 'To be confirmed' }}</h3>
       <p class="muted">Verified recovery point · Open 9 AM – 5 PM</p>
-      <span class="badge badge-warn" id="handoverBadge">Staff will confirm handover</span>
-      <p class="slot" id="slotInfo" hidden></p>
-      <button class="btn-primary block" id="bookBtn">Book handover slot</button>
+      {% if case.stage >= 4 %}
+        <span class="badge badge-ok" id="handoverBadge">Handed over</span>
+      {% else %}
+        <span class="badge badge-warn" id="handoverBadge">Staff will confirm handover</span>
+      {% endif %}
+      {% if case.slot_at %}<p class="slot" id="slotInfo">Booked: {{ case.slot_at.strftime('%a %d %b, %H:%M') }}</p>{% endif %}
+      {% if case.stage < 4 and user_id == case.claimant_id %}
+      <button class="btn-primary block" id="bookBtn">{{ 'Change handover slot' if case.slot_at else 'Book handover slot' }}</button>
+      {% endif %}
     </aside>
   </div>
+  {% endif %}
 </main>
 
+{% if case and case.stage < 4 and user_id == case.claimant_id %}
 <!-- BOOKING DIALOG -->
 <dialog id="slotDialog" aria-labelledby="dlgTitle">
-  <form method="dialog" id="slotForm">
+  <form method="post" action="{{ url_for('recovery.book', case_id=case.id) }}" id="slotForm">
     <h3 id="dlgTitle">Book a handover slot</h3>
-    <p class="muted">Library Reception · 9 AM – 5 PM</p>
+    <p class="muted">{{ case.point_name }} · 9 AM – 5 PM</p>
     <label for="slotDay">Day</label>
-    <select id="slotDay"></select>
-    <label for="slotTime">Time</label>
-    <div class="times" id="slotTimes" role="radiogroup" aria-label="Available times"></div>
+    <select id="slotDay" name="day">
+      {% for d in slots %}<option value="{{ d.day }}">{{ d.label }}</option>{% endfor %}
+    </select>
+    <label>Time</label>
+    <input type="hidden" name="time" id="slotTimeInput">
+    <div id="slotTimes">
+      {% for d in slots %}
+      <div class="times" data-day-group="{{ d.day }}" role="group" aria-label="Available times" {{ 'hidden' if not loop.first }}>
+        {% for t in d.times %}<button type="button" class="time-btn" data-time="{{ t.time }}" {{ 'disabled' if t.taken }}>{{ t.time }}</button>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
     <div class="dlg-actions">
       <button type="button" class="btn-ghost" id="dlgCancel">Cancel</button>
       <button type="submit" class="btn-primary" id="dlgConfirm" disabled>Confirm slot</button>
     </div>
   </form>
 </dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/recovery.js') }}"></script>
+{% endif %}
 {% endblock %}

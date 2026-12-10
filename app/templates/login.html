@@ -35,29 +35,30 @@
             <!-- LOGIN AND REGISTER -->
             <div class="tabs">
                 <button type="button" class="active">Login</button>
-                <button type="button">Register</button>
+                <button type="button" onclick="location.href='{{ url_for('auth.register') }}'">Register</button>
             </div>
 
+            {% if error %}<div role="alert" style="background:#fdecea;color:#b3261e;border:1px solid #f5c2be;padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:14px;">{{ error }}</div>{% endif %}
             <form method="POST">
 
                 <!-- EMAIL -->
                 <div class="input-group">
                     <label>Email or phone</label>
-                    <input type="text" name="email" placeholder="student@college.edu.np">
+                    <input type="text" name="email" value="{{ identifier }}" placeholder="student@college.edu.np" required>
                 </div>
 
                 <!-- PASSWORD -->
                 <div class="input-group">
                     <label>Password</label>
-                    <input type="password" name="password" placeholder="Enter your password">
+                    <input type="password" name="password" placeholder="Enter your password" required>
                 </div>
 
                 <!-- ROLE -->
                 <div class="input-group">
                     <label>Role</label>
                     <select name="role">
-                        <option>Owner / Finder</option>
-                        <option>Administrator</option>
+                        <option value="member">Owner / Finder</option>
+                        <option value="admin">Administrator</option>
                     </select>
                 </div>
 
