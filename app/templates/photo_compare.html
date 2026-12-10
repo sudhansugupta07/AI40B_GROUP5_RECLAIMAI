@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Photo Comparison{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/photo_compare.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Photo Comparison</h1>
+  <p class="rc-sub">Compare a lost-item photo with a found-item photo. Visually similar items are found even when descriptions differ.</p>
+  {% if error %}<div class="rc-alert">{{ error }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="rc-form">
+    <div class="rc-grid">
+      <div class="rc-card"><h3>Lost item photo</h3><input type="file" name="photo_a" accept="image/jpeg,image/png"></div>
+      <div class="rc-card"><h3>Found item photo</h3><input type="file" name="photo_b" accept="image/jpeg,image/png"></div>
+    </div>
+    <p><button class="rc-btn">Compare photos</button></p>
+  </form>
+  {% if result %}
+  <div class="rc-card">
+    <div class="pc-score"><span class="pc-pct">{{ result.similarity }}%</span>
+      <span class="rc-badge {{ 'green' if result.near_identical else 'amber' if result.similarity >= 70 else 'red' }}">{{ result.verdict }}</span></div>
+    <progress class="rc-progress" value="{{ result.similarity }}" max="100"></progress>
+    <p class="rc-sub">Shape similarity <b>{{ result.shape }}%</b> · Colour similarity <b>{{ result.colour }}%</b> · Done in <b>{{ result.seconds }}</b>s</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
