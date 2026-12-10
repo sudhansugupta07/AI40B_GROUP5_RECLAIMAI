@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Admin Moderation{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/moderation.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Admin Moderation</h1>
+  <p class="rc-sub">Review suspicious reports and accounts. Every action is logged.</p>
+  <div class="rc-subnav">
+    <a class="rc-btn sm sec" href="{{ url_for('roles.roles_page') }}">Roles</a>
+    <a class="rc-btn sm sec" href="{{ url_for('duplicates.index') }}">Duplicates</a>
+    <a class="rc-btn sm sec" href="{{ url_for('recovery_points.index') }}">Recovery points</a>
+  </div>
+  <div class="mod-tabs">
+    <a class="rc-btn sm {{ '' if tab=='reports' else 'sec' }}" href="?tab=reports">Reports</a>
+    <a class="rc-btn sm {{ '' if tab=='accounts' else 'sec' }}" href="?tab=accounts">Accounts</a>
+    <a class="rc-btn sm {{ '' if tab=='log' else 'sec' }}" href="?tab=log">Audit log</a>
+  </div>
+
+  {% if tab == 'reports' %}
+  <div class="rc-card">
+    <a class="rc-btn sm sec" href="?tab=reports&flagged={{ 0 if only_flagged else 1 }}">{{ 'Show all' if only_flagged else 'Show flagged only' }}</a>
+    <div class="rc-table-wrap"><table class="rc-table">
+      <tr><th>ID</th><th>Type</th><th>Description</th><th>Reporter</th><th>Status</th><th>Actions</th></tr>
+      {% for r in reports %}<tr class="{{ 'mod-removed' if r.removed }}">
+        <td>{{ r.id }}</td><td>{{ r.type }}</td><td>{{ r.description }}</td><td>{{ all_users[r.user_id].name }}</td>
+        <td>{% if r.removed %}<span class="rc-badge red">Removed</span>{% elif r.flagged %}<span class="rc-badge amber">Flagged</span>{% else %}<span class="rc-badge green">OK</span>{% endif %}</td>
+        <td>
+          {% for act, label, cls in [('unflag' if r.flagged else 'flag', 'Unflag' if r.flagged else 'Flag', 'sec'), ('restore' if r.removed else 'remove', 'Restore' if r.removed else 'Remove', 'danger')] %}
+          <form class="rc-inline" method="post" action="{{ url_for('moderation.report_action', report_id=r.id, action=act) }}"><button class="rc-btn sm {{ cls }}">{{ label }}</button></form>{% endfor %}
+        </td></tr>{% else %}<tr><td colspan="6" class="rc-empty">Nothing to review.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  {% elif tab == 'accounts' %}
+  <div class="rc-card"><div class="rc-table-wrap"><table class="rc-table">
+    <tr><th>User</th><th>Role</th><th>Failed verifications</th><th>Status</th><th>Action</th></tr>
+    {% for u in users %}<tr>
+      <td>{{ u.name }}<br><small>{{ u.email }}</small></td><td>{{ u.role }}</td>
+      <td>{{ u.failed_verifications }} {% if u.auto_flag %}<span class="rc-badge amber">Auto-flagged</span>{% endif %}</td>
+      <td><span class="rc-badge {{ 'red' if u.status=='suspended' else 'green' }}">{{ u.status }}</span></td>
+      <td>{% if u.role != 'admin' %}<form method="post" action="{{ url_for('moderation.account_action', user_id=u.id, action='reactivate' if u.status=='suspended' else 'suspend') }}">
+        <button class="rc-btn sm {{ 'ok' if u.status=='suspended' else 'danger' }}">{{ 'Reactivate' if u.status=='suspended' else 'Suspend' }}</button></form>{% endif %}</td></tr>{% endfor %}
+  </table></div></div>
+  {% else %}
+  <div class="rc-card"><div class="rc-table-wrap"><table class="rc-table">
+    <tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th></tr>
+    {% for l in log %}<tr><td>{{ l.at }}</td><td>{{ l.admin }} (ID {{ l.admin_id }})</td><td>{{ l.action }}</td><td>{{ l.target }}</td></tr>
+    {% else %}<tr><td colspan="4" class="rc-empty">No actions logged yet.</td></tr>{% endfor %}
+  </table></div></div>
+  {% endif %}
+</div>
+{% endblock %}
