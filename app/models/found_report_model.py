@@ -10,7 +10,7 @@ class FoundReportModel(BaseModel):
     def open_reports(cls, exclude_user_id=None):
         """Found items still waiting for an owner (never the viewer's own reports)."""
         return Database.fetch_all(
-            "SELECT * FROM found_reports WHERE status = 'open' AND user_id <> %s ORDER BY found_at DESC",
+            "SELECT * FROM found_reports WHERE status = 'open' AND removed = 0 AND user_id <> %s ORDER BY found_at DESC",
             (exclude_user_id or 0,))
 
     @classmethod
