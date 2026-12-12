@@ -5,7 +5,7 @@ from app.models.base_model import BaseModel
 
 class UserModel(BaseModel):
     table = "users"
-    columns = ("name", "email", "phone", "password_hash", "role", "failed_verifications")
+    columns = ("name", "email", "phone", "password_hash", "role", "failed_verifications", "status")
 
     ROLES = ("user", "finder", "staff", "admin")
 
@@ -42,3 +42,16 @@ class UserModel(BaseModel):
     @classmethod
     def add_failed_verification(cls, user_id):
         Database.execute("UPDATE users SET failed_verifications = failed_verifications + 1 WHERE id = %s", (user_id,))
+
+    @classmethod
+    def all_users(cls):
+        return Database.fetch_all("SELECT id, name, email, phone, role, status, failed_verifications FROM users ORDER BY id")
+
+    @classmethod
+    def users_by_id(cls):
+        return {user["id"]: user for user in cls.all_users()}
+
+    @classmethod
+    def set_status(cls, user_id, status):
+        if status in ("active", "suspended"):
+            cls.update(user_id, status=status)
