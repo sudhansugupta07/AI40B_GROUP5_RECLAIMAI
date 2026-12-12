@@ -1,6 +1,7 @@
 import os
-from flask import Flask, flash, redirect, url_for
+from flask import Flask, flash, redirect, url_for, request, session
 from app.database import Database
+from app.models.user_model import UserModel
 from app.routes.auth_routes import AuthRoutes
 from app.routes.report_lost_routes import ReportLostRoutes
 from app.routes.report_found_routes import ReportFoundRoutes
@@ -12,12 +13,30 @@ from app.routes.upload_routes import UploadRoutes
 from app.routes.classification_routes import ClassificationRoutes
 from app.routes.new_features import NewFeatures                    # NEW (week 1-2 features)
 
+PUBLIC_ENDPOINTS = {"auth.home", "auth.login", "auth.register", "static"}
+
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object("config")
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     app.teardown_appcontext(Database.close)
+
+    @app.before_request
+    def require_login():
+        """Every page except login/register needs a logged-in session (typing /dashboard in the URL is not enough)."""
+        if request.endpoint in PUBLIC_ENDPOINTS or request.endpoint is None:
+            return None
+        user = UserModel.find(session["user_id"]) if session.get("user_id") else None
+        if not user:
+            session.clear()
+            return redirect(url_for("auth.login", next=request.path))
+        if user["status"] == "suspended":
+            session.clear()
+            flash("Your account is suspended. Contact an administrator.", "error")
+            return redirect(url_for("auth.login"))
+        session["role"], session["name"] = user["role"], user["name"]       # role changes apply immediately
+        return None
 
     app.register_blueprint(AuthRoutes().register())
     app.register_blueprint(ReportLostRoutes().register())
