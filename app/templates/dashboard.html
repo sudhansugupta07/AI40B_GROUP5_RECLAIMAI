@@ -9,7 +9,7 @@
 <main class="dash">
 
     <section class="hero">
-        <h1>Welcome back, RK</h1>
+        <h1>Welcome back, {{ first_name }}</h1>
         <p>Connecting what is lost with those who find it, intelligently.</p>
         <div class="hero-actions">
             <a href="{{ url_for('report_lost.index') }}" class="hero-btn primary">Report a lost item</a>
@@ -18,10 +18,10 @@
     </section>
 
     <section class="stats">
-        <div class="stat"><span class="num">3</span><span class="label">Active reports</span></div>
-        <div class="stat"><span class="num">4</span><span class="label">AI matches</span></div>
-        <div class="stat"><span class="num">1</span><span class="label">Claims in progress</span></div>
-        <div class="stat"><span class="num">5</span><span class="label">Items recovered</span></div>
+        <div class="stat"><span class="num">{{ stats.active }}</span><span class="label">Active reports</span></div>
+        <div class="stat"><span class="num">{{ stats.matches }}</span><span class="label">AI matches</span></div>
+        <div class="stat"><span class="num">{{ stats.claims }}</span><span class="label">Claims in progress</span></div>
+        <div class="stat"><span class="num">{{ stats.recovered }}</span><span class="label">Items recovered</span></div>
     </section>
 
     <h2 class="section-title">What would you like to do?</h2>

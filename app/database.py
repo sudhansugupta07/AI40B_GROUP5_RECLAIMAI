@@ -7,7 +7,7 @@ from werkzeug.security import generate_password_hash
 
 class Database:
 
-    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(_file_)))
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
     # ---------- connection ----------
 
@@ -95,7 +95,7 @@ class Database:
         name = cls._cfg("MYSQL_DATABASE")
         conn = cls.connect(with_database=False)
         with conn.cursor() as cur:
-            cur.execute(f"CREATE DATABASE IF NOT EXISTS ⁠ {name} ⁠ CHARACTER SET utf8mb4")
+            cur.execute(f"CREATE DATABASE IF NOT EXISTS  {name}  CHARACTER SET utf8mb4")
         conn.commit()
         conn.close()
 
@@ -128,7 +128,7 @@ class Database:
                 cur.execute("SELECT COUNT(*) AS n FROM information_schema.COLUMNS "
                             "WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s", (name, table, column))
                 if cur.fetchone()["n"] == 0:
-                    cur.execute(f"ALTER TABLE ⁠ {table} ⁠ ADD COLUMN ⁠ {column} ⁠ {definition}")
+                    cur.execute(f"ALTER TABLE  {table}  ADD COLUMN  {column}  {definition}")
         conn.commit()
         conn.close()
 

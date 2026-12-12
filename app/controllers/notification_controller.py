@@ -1,61 +1,59 @@
-from flask import render_template, request, redirect, url_for, abort, flash
+from flask import render_template, request, redirect, url_for, flash
 from app.controllers.roles_controller import AccessControl
-from app.models.audit_log_model import AuditLogModel
-from app.models.report_model import ReportModel
-from app.models.user_model import UserModel
+from app.models.alert_model import AlertSettingsModel, MatchAlertModel
+from app.models.report_model import TIME_FORMAT
 
 
-class ModerationController:
-    """Sprint 3 - Story 1.4 Admin moderation (MySQL)."""
+class NotificationController:
+    """Sprint 3 - Story 4.4 Potential match alerts (MySQL)."""
 
-    SPAM_WORDS = ("giveaway", "click link", "free ", "lottery", "whatsapp me")
-    REPORT_ACTIONS = ("flag", "unflag", "remove", "restore")
-    ACCOUNT_ACTIONS = ("suspend", "reactivate")
-    FAILED_VERIFICATION_LIMIT = 3          # accounts at or above this are auto-flagged
+    DEFAULT_SETTINGS = AlertSettingsModel.DEFAULTS
+    THRESHOLDS = [40, 50, 60, 70, 80, 90]
 
     def __init__(self):
         self.access = AccessControl()
 
     # ---------- helpers ----------
 
-    def _reports(self):
-        reports = []
-        for report in ReportModel.all_reports():
-            auto_flag = any(word in report["description"].lower() for word in self.SPAM_WORDS)
-            reports.append(dict(report, flagged=auto_flag or report["flagged"]))
-        return reports
+    def _settings(self):
+        return AlertSettingsModel.for_user(self.access.current_user_id())
 
-    def _users(self):
-        return [dict(u, auto_flag=u["failed_verifications"] >= self.FAILED_VERIFICATION_LIMIT)
-                for u in UserModel.all_users()]
+    def _items(self):
+        """One alert per potential match that scores at or above the user's threshold."""
+        rows = MatchAlertModel.for_user(self.access.current_user_id(), self._settings()["threshold"])
+        return [{"id": r["id"], "score": r["score"], "read": bool(r["is_read"]),
+                 "created": r["created_at"].strftime(TIME_FORMAT),
+                 "title": f"Potential match: {r['category']} - {r['found_description'][:40]}",
+                 "text": f"LR-{r['lost_report_id']} may match FR-{r['found_report_id']} ({r['score']}% similar)."}
+                for r in rows]
+
+    def unread_count(self):
+        """Used by base.html to show the number next to 'Alerts'."""
+        return MatchAlertModel.unread_count(self.access.current_user_id(), self._settings()["threshold"])
 
     # ---------- actions ----------
 
     def index(self):
-        tab = request.args.get("tab", "reports")
-        only_flagged = request.args.get("flagged") == "1"
-        reports = self._reports()
-        if only_flagged:
-            reports = [r for r in reports if r["flagged"] or r["removed"]]
-        return render_template("moderation.html", reports=reports, users=self._users(),
-                               log=AuditLogModel.recent(25), tab=tab,
-                               only_flagged=only_flagged, all_users=UserModel.users_by_id())
+        show = request.args.get("show", "all")
+        items = self._items()
+        if show == "unread":
+            items = [n for n in items if not n["read"]]
+        return render_template("notification.html", items=items, settings=self._settings(),
+                               show=show, thresholds=self.THRESHOLDS)
 
-    def report_action(self, report_id, action):
-        if action not in self.REPORT_ACTIONS or not ReportModel.exists(report_id):
-            abort(404)
-        column, value = {"flag": ("flagged", True), "unflag": ("flagged", False),
-                         "remove": ("removed", True), "restore": ("removed", False)}[action]
-        ReportModel.set_column(report_id, column, value)
-        AuditLogModel.log(self.access.current_user_id(), f"Report {action}", report_id)
-        flash(f"{report_id}: {action} done")
-        return redirect(url_for("moderation.index"))
+    def mark_read(self, nid):
+        MatchAlertModel.mark_read(self.access.current_user_id(), nid)
+        return redirect(url_for("notifications.index"))
 
-    def account_action(self, user_id, action):
-        user = UserModel.find(user_id)
-        if not user or action not in self.ACCOUNT_ACTIONS or user["role"] == "admin":
-            abort(400)
-        UserModel.set_status(user_id, "suspended" if action == "suspend" else "active")
-        AuditLogModel.log(self.access.current_user_id(), f"Account {action}", user["name"])
-        flash(f"{user['name']}: {action} done")
-        return redirect(url_for("moderation.index", tab="accounts"))
+    def mark_all(self):
+        MatchAlertModel.mark_all(self.access.current_user_id(), self._settings()["threshold"])
+        return redirect(url_for("notifications.index"))
+
+    def save_settings(self):
+        try:
+            threshold = max(10, min(100, int(request.form.get("threshold", 60))))
+        except ValueError:
+            threshold = self.DEFAULT_SETTINGS["threshold"]
+        AlertSettingsModel.save(self.access.current_user_id(), threshold, request.form.get("email") == "on")
+        flash("Alert settings saved.")
+        return redirect(url_for("notifications.index"))

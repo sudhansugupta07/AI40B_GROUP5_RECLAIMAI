@@ -1,6 +1,8 @@
 import re
 from urllib.parse import urlparse
 from flask import render_template, redirect, url_for, request, session, flash
+from app.models.alert_model import AlertSettingsModel
+from app.models.dashboard_model import DashboardModel
 from app.models.user_model import UserModel
 
 
@@ -80,4 +82,7 @@ class AuthController:
         return redirect(url_for("auth.login"))
 
     def dashboard(self):
-        return render_template("dashboard.html")
+        user_id = session["user_id"]
+        stats = DashboardModel.stats(user_id, AlertSettingsModel.for_user(user_id)["threshold"])
+        first_name = (session.get("name") or "").split(" ")[0]
+        return render_template("dashboard.html", stats=stats, first_name=first_name)
