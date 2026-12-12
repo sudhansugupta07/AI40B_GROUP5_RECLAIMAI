@@ -1,5 +1,3 @@
--- ReclaimAI MySQL schema (plain SQL, no ORM). Run with:  python init_db.py
-
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -8,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('user','finder','staff','admin') NOT NULL DEFAULT 'user',
     failed_verifications INT NOT NULL DEFAULT 0,
+    status ENUM('active','suspended') NOT NULL DEFAULT 'active',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -32,6 +31,8 @@ CREATE TABLE IF NOT EXISTS lost_reports (
     unique_marks TEXT NULL,
     contact_pref VARCHAR(40) NOT NULL DEFAULT 'In-app messaging only',
     status ENUM('draft','open','claimed','recovered') NOT NULL DEFAULT 'open',
+    flagged TINYINT(1) NOT NULL DEFAULT 0,
+    removed TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -46,6 +47,8 @@ CREATE TABLE IF NOT EXISTS found_reports (
     custody ENUM('held','dropped') NOT NULL DEFAULT 'held',
     recovery_point_id INT NULL,
     status ENUM('open','claimed','recovered') NOT NULL DEFAULT 'open',
+    flagged TINYINT(1) NOT NULL DEFAULT 0,
+    removed TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (recovery_point_id) REFERENCES recovery_points(id) ON DELETE SET NULL
@@ -105,4 +108,100 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     INDEX idx_case (case_id),
     FOREIGN KEY (case_id) REFERENCES recovery_cases(id) ON DELETE CASCADE,
     FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ================= Sprint 3 =================
+
+-- Admin / staff action history (moderation, roles, duplicates, recovery points)
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id INT NULL,
+    action VARCHAR(100) NOT NULL,
+    target VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (admin_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 1.3: decision on a flagged duplicate pair, e.g. pair_key 'LR-1~LR-3'
+CREATE TABLE IF NOT EXISTS duplicate_decisions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pair_key VARCHAR(50) NOT NULL UNIQUE,
+    report_a VARCHAR(20) NOT NULL,
+    report_b VARCHAR(20) NOT NULL,
+    status ENUM('merged','separated') NOT NULL,
+    decided_by INT NULL,
+    decided_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 2.4: handover bookings at verified recovery points
+CREATE TABLE IF NOT EXISTS handovers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    claim_id INT NOT NULL,
+    recovery_point_id INT NOT NULL,
+    scheduled_for DATETIME NOT NULL,
+    status ENUM('Scheduled','Completed') NOT NULL DEFAULT 'Scheduled',
+    booked_by INT NULL,
+    confirmed_by INT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (claim_id) REFERENCES ownership_claims(id) ON DELETE CASCADE,
+    FOREIGN KEY (recovery_point_id) REFERENCES recovery_points(id) ON DELETE CASCADE,
+    FOREIGN KEY (booked_by) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (confirmed_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 4.4: alert sensitivity per user
+CREATE TABLE IF NOT EXISTS alert_settings (
+    user_id INT PRIMARY KEY,
+    threshold INT NOT NULL DEFAULT 60,
+    email_alerts TINYINT(1) NOT NULL DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 4.4: potential match alerts (one per lost/found pair, shown to the lost report's owner)
+CREATE TABLE IF NOT EXISTS match_alerts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    lost_report_id INT NOT NULL,
+    found_report_id INT NOT NULL,
+    score INT NOT NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_pair (lost_report_id, found_report_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (lost_report_id) REFERENCES lost_reports(id) ON DELETE CASCADE,
+    FOREIGN KEY (found_report_id) REFERENCES found_reports(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 5.3: private details of a lost item (never public) used for verification questions
+CREATE TABLE IF NOT EXISTS lost_report_attributes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    lost_report_id INT NOT NULL,
+    attr_key VARCHAR(40) NOT NULL,
+    attr_value VARCHAR(255) NOT NULL,
+    UNIQUE KEY uq_attr (lost_report_id, attr_key),
+    FOREIGN KEY (lost_report_id) REFERENCES lost_reports(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 5.3: result of the latest verification (the answers themselves are never stored)
+CREATE TABLE IF NOT EXISTS verification_results (
+    claim_id INT PRIMARY KEY,
+    status ENUM('Under Review','Verified','Verification Failed') NOT NULL DEFAULT 'Under Review',
+    confidence INT NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (claim_id) REFERENCES ownership_claims(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 3.2: attributes a user confirmed after extraction
+CREATE TABLE IF NOT EXISTS saved_attributes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    category VARCHAR(50) NULL,
+    colour VARCHAR(100) NULL,
+    brand VARCHAR(100) NULL,
+    model VARCHAR(100) NULL,
+    marks VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
