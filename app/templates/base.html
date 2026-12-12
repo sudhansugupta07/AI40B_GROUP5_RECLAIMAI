@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}ReclaimAI{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile_menu.css') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -32,7 +33,18 @@
 
         <div class="nav-right">
             {% if unread_alerts %}<span class="notif-dot"></span>{% endif %}
-            <div class="avatar">RK</div>
+            <div class="profile-menu">
+                <button type="button" class="avatar" id="profileBtn" aria-haspopup="true" aria-expanded="false"
+                        aria-label="Open profile menu" title="{{ current_user_name }}">{{ user_initials }}</button>
+                <div class="profile-dropdown" id="profileDropdown" hidden>
+                    <div class="profile-info">
+                        <strong>{{ current_user_name }}</strong>
+                        <span>{{ current_role|capitalize }}</span>
+                    </div>
+                    <a href="{{ url_for('auth.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('auth.logout') }}" class="logout-link">Log out</a>
+                </div>
+            </div>
         </div>
     </header>
     {% endblock %}
@@ -49,5 +61,6 @@
 
     {% block content %}{% endblock %}
 
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
 </body>
 </html>
