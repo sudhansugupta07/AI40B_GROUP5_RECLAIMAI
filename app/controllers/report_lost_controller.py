@@ -3,6 +3,9 @@ from flask import render_template, request, redirect, url_for, flash
 from app.controllers.report_helpers import ReportHelpers
 from app.controllers.roles_controller import AccessControl
 from app.models.lost_report_model import LostReportModel
+from app.controllers.alert_service import AlertService
+from app.controllers.attribute_extraction_controller import AttributeExtractionController
+from app.models.attribute_model import LostAttributeModel
 from app.models.report_image_model import ReportImageModel
 
 
@@ -53,6 +56,15 @@ class ReportLostController:
             status="draft" if is_draft else "open",
         )
         ReportImageModel.add_many("lost", report_id, ReportHelpers.save_images(request.files.getlist("photos")))
+
+        extracted = AttributeExtractionController().extract(form["description"])
+        # keep the colour exactly as the owner wrote it (e.g. "silver"), not the normalised "grey"
+        known = set(AttributeExtractionController.COLOURS) | set(AttributeExtractionController.COLOUR_ALIASES)
+        written = next((w for w in form["description"].lower().replace(",", " ").split() if w in known), "")
+        LostAttributeModel.save_many(report_id, {"unique_marks": form["marks"], "colour": written,
+                                                 "brand": extracted["brand"], "model": extracted["model"]})
+        if not is_draft:
+            AlertService().for_lost(report_id)                 # alert the owner of any matching found item
 
         flash(f"Draft saved (LR-{report_id})." if is_draft else f"Lost report LR-{report_id} submitted. We'll look for matches.")
         return redirect(url_for("auth.dashboard") if not is_draft else url_for("report_lost.index"))

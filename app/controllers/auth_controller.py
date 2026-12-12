@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlparse
 from flask import render_template, redirect, url_for, request, session, flash
 from app.models.user_model import UserModel
@@ -16,10 +17,18 @@ class AuthController:
             password = request.form.get("password", "")
             wants_admin = request.form.get("role") == "admin"
 
+            looks_like_phone = re.fullmatch(r"[+\d\s\-()]{7,}", identifier) is not None
+            if identifier and "@" not in identifier and not looks_like_phone:
+                return render_template("login.html", identifier=identifier,
+                                       error="Your email is missing the '@' symbol."), 400
+
             user = UserModel.authenticate(identifier, password) if identifier and password else None
             if not user:
                 return render_template("login.html", identifier=identifier,
                                        error="Invalid email/phone or password."), 401
+            if user["status"] == "suspended":
+                return render_template("login.html", identifier=identifier,
+                                       error="This account is suspended. Contact an administrator."), 403
             if wants_admin and user["role"] not in ("admin", "staff"):
                 return render_template("login.html", identifier=identifier,
                                        error="This account does not have administrator access."), 403

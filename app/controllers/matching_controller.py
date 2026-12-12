@@ -3,6 +3,7 @@ from difflib import SequenceMatcher
 from flask import render_template, request, redirect, url_for, flash
 from app.controllers.sample_data import SampleData
 from app.controllers.roles_controller import AccessControl
+from app.models.report_model import ReportModel
 
 
 class MatchingController:
@@ -48,8 +49,7 @@ class MatchingController:
         return total, {name: round(value * 100) for name, value in factors.items()}, round(gap, 1)
 
     def run_matching(self, threshold):
-        # TODO (Sunday): load lost and found reports from MySQL instead of sample data
-        reports = SampleData.reports()
+        reports = ReportModel.all_reports(exclude_removed=True, open_only=True)
         user_id, role = self.access.current_user_id(), self.access.current_role()
         lost_reports = [r for r in reports if r["type"] == "lost"
                         and (role in ("admin", "staff") or r["user_id"] == user_id)]

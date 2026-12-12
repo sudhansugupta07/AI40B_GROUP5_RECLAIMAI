@@ -2,7 +2,8 @@ import io
 import re
 from flask import render_template, request, flash, redirect, url_for
 from PIL import Image
-from app.controllers.sample_data import SampleData
+from app.controllers.roles_controller import AccessControl
+from app.models.attribute_model import SavedAttributeModel
 
 
 class AttributeExtractionController:
@@ -105,7 +106,7 @@ class AttributeExtractionController:
 
     def index(self):
         return render_template("attribute_extraction.html", extracted=None, text="",
-                               saved=SampleData.get_state("saved_attributes", []))
+                               saved=SavedAttributeModel.recent(AccessControl.current_user_id()))
 
     def analyse(self):
         text = request.form.get("description", "").strip()
@@ -117,17 +118,14 @@ class AttributeExtractionController:
 
         data = photo.read() if photo and photo.filename and photo.mimetype in ("image/jpeg", "image/png") else None
         return render_template("attribute_extraction.html", extracted=self.extract(text, data), text=text,
-                               saved=SampleData.get_state("saved_attributes", []))
+                               saved=SavedAttributeModel.recent(AccessControl.current_user_id()))
 
     def confirm(self):
         """The user confirms or edits the extracted attributes before saving."""
         record = {key: request.form.get(key, "").strip()
                   for key in ("category", "colour", "brand", "model", "marks")}
 
-        # TODO (Sunday): save the confirmed attributes against the report in MySQL
-        saved = list(SampleData.get_state("saved_attributes", []))
-        saved.insert(0, record)
-        SampleData.set_state("saved_attributes", saved[:10])
+        SavedAttributeModel.create(user_id=AccessControl.current_user_id(), **record)
 
         flash("Attributes confirmed and saved.")
         return redirect(url_for("attributes.index"))

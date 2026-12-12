@@ -2,6 +2,7 @@ from datetime import datetime
 from flask import render_template, request, redirect, url_for, flash
 from app.controllers.report_helpers import ReportHelpers
 from app.controllers.roles_controller import AccessControl
+from app.controllers.alert_service import AlertService
 from app.models.found_report_model import FoundReportModel
 from app.models.recovery_point_model import RecoveryPointModel
 from app.models.report_image_model import ReportImageModel
@@ -60,5 +61,6 @@ class ReportFoundController:
         )
         ReportImageModel.add_many("found", report_id, ReportHelpers.save_images(request.files.getlist("photos")))
 
+        AlertService().for_found(report_id)                    # alert owners of matching lost reports
         flash(f"Found report FR-{report_id} submitted. Thank you for helping.")
         return redirect(url_for("auth.dashboard"))

@@ -1,6 +1,7 @@
 import re
 from difflib import SequenceMatcher
 from flask import render_template, request, redirect, url_for, flash
+from app.controllers.claim_service import ClaimService
 from app.controllers.matching_controller import MatchingController
 from app.controllers.roles_controller import AccessControl
 from app.controllers.sample_data import SampleData
@@ -114,16 +115,7 @@ class OwnershipController:
         ClaimModel.add_answers(claim_id, [(question, answers[name]) for name, question, _ in questions])
 
         if status == "verified":
-            point_id = found["recovery_point_id"]
-            if not point_id:
-                verified_points = RecoveryPointModel.verified_points()
-                point_id = verified_points[0]["id"] if verified_points else None
-            case_id = RecoveryCaseModel.create(claim_id=claim_id, recovery_point_id=point_id, stage=2)
-            RecoveryCaseModel.add_message(case_id, "Ownership verified. Use this chat to arrange the handover. "
-                                                   "Contact details stay hidden.")
-            ClaimModel.update(claim_id, status="verified")
-            FoundReportModel.update(found["id"], status="claimed")
-            LostReportModel.update(lost["id"], status="claimed")
+            ClaimService.activate(claim_id)
             flash("Ownership verified.")
         elif status == "rejected":
             UserModel.add_failed_verification(user_id)

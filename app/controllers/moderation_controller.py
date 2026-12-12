@@ -1,10 +1,12 @@
 from flask import render_template, request, redirect, url_for, abort, flash
-from app.controllers.sample_data import SampleData
 from app.controllers.roles_controller import AccessControl
+from app.models.audit_log_model import AuditLogModel
+from app.models.report_model import ReportModel
+from app.models.user_model import UserModel
 
 
 class ModerationController:
-    """Sprint 3 - Story 1.4 Admin moderation."""
+    """Sprint 3 - Story 1.4 Admin moderation (MySQL)."""
 
     SPAM_WORDS = ("giveaway", "click link", "free ", "lottery", "whatsapp me")
     REPORT_ACTIONS = ("flag", "unflag", "remove", "restore")
@@ -17,20 +19,15 @@ class ModerationController:
     # ---------- helpers ----------
 
     def _reports(self):
-        flagged = set(SampleData.get_state("mod_flagged", []))
-        removed = set(SampleData.get_state("mod_removed", []))
         reports = []
-        for report in SampleData.reports():
+        for report in ReportModel.all_reports():
             auto_flag = any(word in report["description"].lower() for word in self.SPAM_WORDS)
-            reports.append(dict(report, flagged=auto_flag or report["id"] in flagged,
-                                removed=report["id"] in removed))
+            reports.append(dict(report, flagged=auto_flag or report["flagged"]))
         return reports
 
     def _users(self):
-        suspended = set(SampleData.get_state("mod_suspended", []))
-        return [dict(u, status="suspended" if u["id"] in suspended else "active",
-                     auto_flag=u["failed_verifications"] >= self.FAILED_VERIFICATION_LIMIT)
-                for u in SampleData.USERS.values()]
+        return [dict(u, auto_flag=u["failed_verifications"] >= self.FAILED_VERIFICATION_LIMIT)
+                for u in UserModel.all_users()]
 
     # ---------- actions ----------
 
@@ -41,35 +38,24 @@ class ModerationController:
         if only_flagged:
             reports = [r for r in reports if r["flagged"] or r["removed"]]
         return render_template("moderation.html", reports=reports, users=self._users(),
-                               log=SampleData.get_state("audit_log", [])[:25], tab=tab,
-                               only_flagged=only_flagged, all_users=SampleData.USERS)
+                               log=AuditLogModel.recent(25), tab=tab,
+                               only_flagged=only_flagged, all_users=UserModel.users_by_id())
 
     def report_action(self, report_id, action):
-        if report_id not in {r["id"] for r in SampleData.reports()} or action not in self.REPORT_ACTIONS:
+        if action not in self.REPORT_ACTIONS or not ReportModel.exists(report_id):
             abort(404)
-
-        # TODO (Sunday): update the report status in MySQL
-        flagged = set(SampleData.get_state("mod_flagged", []))
-        removed = set(SampleData.get_state("mod_removed", []))
-        {"flag": flagged.add, "unflag": flagged.discard,
-         "remove": removed.add, "restore": removed.discard}[action](report_id)
-        SampleData.set_state("mod_flagged", sorted(flagged))
-        SampleData.set_state("mod_removed", sorted(removed))
-
-        SampleData.log_action(self.access.current_user_id(), f"Report {action}", report_id)
+        column, value = {"flag": ("flagged", True), "unflag": ("flagged", False),
+                         "remove": ("removed", True), "restore": ("removed", False)}[action]
+        ReportModel.set_column(report_id, column, value)
+        AuditLogModel.log(self.access.current_user_id(), f"Report {action}", report_id)
         flash(f"{report_id}: {action} done")
         return redirect(url_for("moderation.index"))
 
     def account_action(self, user_id, action):
-        user = SampleData.USERS.get(user_id)
+        user = UserModel.find(user_id)
         if not user or action not in self.ACCOUNT_ACTIONS or user["role"] == "admin":
             abort(400)
-
-        # TODO (Sunday): update the account status in MySQL
-        suspended = set(SampleData.get_state("mod_suspended", []))
-        (suspended.add if action == "suspend" else suspended.discard)(user_id)
-        SampleData.set_state("mod_suspended", sorted(suspended))
-
-        SampleData.log_action(self.access.current_user_id(), f"Account {action}", user["name"])
+        UserModel.set_status(user_id, "suspended" if action == "suspend" else "active")
+        AuditLogModel.log(self.access.current_user_id(), f"Account {action}", user["name"])
         flash(f"{user['name']}: {action} done")
         return redirect(url_for("moderation.index", tab="accounts"))

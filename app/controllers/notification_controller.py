@@ -1,63 +1,61 @@
-from flask import render_template, request, redirect, url_for, flash
-from app.controllers.sample_data import SampleData
+from flask import render_template, request, redirect, url_for, abort, flash
 from app.controllers.roles_controller import AccessControl
+from app.models.audit_log_model import AuditLogModel
+from app.models.report_model import ReportModel
+from app.models.user_model import UserModel
 
 
-class NotificationController:
-    """Sprint 3 - Story 4.4 Potential match alerts."""
+class ModerationController:
+    """Sprint 3 - Story 1.4 Admin moderation (MySQL)."""
 
-    DEFAULT_SETTINGS = {"threshold": 60, "email": False}
-    THRESHOLDS = [40, 50, 60, 70, 80, 90]
+    SPAM_WORDS = ("giveaway", "click link", "free ", "lottery", "whatsapp me")
+    REPORT_ACTIONS = ("flag", "unflag", "remove", "restore")
+    ACCOUNT_ACTIONS = ("suspend", "reactivate")
+    FAILED_VERIFICATION_LIMIT = 3          # accounts at or above this are auto-flagged
 
     def __init__(self):
         self.access = AccessControl()
 
     # ---------- helpers ----------
 
-    def _settings(self):
-        return SampleData.get_state("alert_settings", dict(self.DEFAULT_SETTINGS))
+    def _reports(self):
+        reports = []
+        for report in ReportModel.all_reports():
+            auto_flag = any(word in report["description"].lower() for word in self.SPAM_WORDS)
+            reports.append(dict(report, flagged=auto_flag or report["flagged"]))
+        return reports
 
-    def _items(self):
-        """One alert per potential match that scores at or above the user's threshold."""
-        # TODO (Sunday): load matches for this user from MySQL
-        user_id, threshold = self.access.current_user_id(), self._settings()["threshold"]
-        read_ids = set(SampleData.get_state("alerts_read", []))
-        items = [{"id": m["id"], "title": f"Potential match: {m['item']}", "score": m["score"],
-                  "created": m["created"], "read": m["id"] in read_ids,
-                  "text": f"{m['lost']} may match {m['found']} ({m['score']}% similar)."}
-                 for m in SampleData.match_samples()
-                 if m["user_id"] == user_id and m["score"] >= threshold]
-        return sorted(items, key=lambda n: n["created"], reverse=True)
-
-    def unread_count(self):
-        """Used by base.html to show the number next to 'Alerts'."""
-        return sum(1 for n in self._items() if not n["read"])
+    def _users(self):
+        return [dict(u, auto_flag=u["failed_verifications"] >= self.FAILED_VERIFICATION_LIMIT)
+                for u in UserModel.all_users()]
 
     # ---------- actions ----------
 
     def index(self):
-        show = request.args.get("show", "all")
-        items = self._items()
-        if show == "unread":
-            items = [n for n in items if not n["read"]]
-        return render_template("notification.html", items=items, settings=self._settings(),
-                               show=show, thresholds=self.THRESHOLDS)
+        tab = request.args.get("tab", "reports")
+        only_flagged = request.args.get("flagged") == "1"
+        reports = self._reports()
+        if only_flagged:
+            reports = [r for r in reports if r["flagged"] or r["removed"]]
+        return render_template("moderation.html", reports=reports, users=self._users(),
+                               log=AuditLogModel.recent(25), tab=tab,
+                               only_flagged=only_flagged, all_users=UserModel.users_by_id())
 
-    def mark_read(self, nid):
-        SampleData.set_state("alerts_read", sorted(set(SampleData.get_state("alerts_read", [])) | {nid}))
-        return redirect(url_for("notifications.index"))
+    def report_action(self, report_id, action):
+        if action not in self.REPORT_ACTIONS or not ReportModel.exists(report_id):
+            abort(404)
+        column, value = {"flag": ("flagged", True), "unflag": ("flagged", False),
+                         "remove": ("removed", True), "restore": ("removed", False)}[action]
+        ReportModel.set_column(report_id, column, value)
+        AuditLogModel.log(self.access.current_user_id(), f"Report {action}", report_id)
+        flash(f"{report_id}: {action} done")
+        return redirect(url_for("moderation.index"))
 
-    def mark_all(self):
-        SampleData.set_state("alerts_read", [n["id"] for n in self._items()])
-        return redirect(url_for("notifications.index"))
-
-    def save_settings(self):
-        try:
-            threshold = max(10, min(100, int(request.form.get("threshold", 60))))
-        except ValueError:
-            threshold = self.DEFAULT_SETTINGS["threshold"]
-
-        # TODO (Sunday): save alert settings against the user in MySQL
-        SampleData.set_state("alert_settings", {"threshold": threshold, "email": request.form.get("email") == "on"})
-        flash("Alert settings saved.")
-        return redirect(url_for("notifications.index"))
+    def account_action(self, user_id, action):
+        user = UserModel.find(user_id)
+        if not user or action not in self.ACCOUNT_ACTIONS or user["role"] == "admin":
+            abort(400)
+        UserModel.set_status(user_id, "suspended" if action == "suspend" else "active")
+        AuditLogModel.log(self.access.current_user_id(), f"Account {action}", user["name"])
+        flash(f"{user['name']}: {action} done")
+        return redirect(url_for("moderation.index", tab="accounts"))

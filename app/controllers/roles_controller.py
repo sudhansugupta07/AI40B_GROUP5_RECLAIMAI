@@ -1,7 +1,8 @@
 from functools import wraps
 from flask import render_template, request, redirect, url_for, session, current_app, abort, flash
 from werkzeug.routing import BuildError
-from app.controllers.sample_data import SampleData
+from app.models.audit_log_model import AuditLogModel
+from app.models.user_model import UserModel
 
 
 class AccessControl:
@@ -13,9 +14,7 @@ class AccessControl:
 
     @staticmethod
     def is_logged_in():
-        if current_app.config.get("RC_DEMO_MODE"):
-            return True
-        return any(session.get(key) for key in ("user_id", "user", "email", "username"))
+        return bool(session.get("user_id"))          # a real logged-in session is always required
 
     @classmethod
     def current_role(cls):
@@ -43,10 +42,9 @@ class AccessControl:
     @classmethod
     def refresh_session_role(cls, user_id):
         """Call after a successful login so role changes apply on the next login."""
-        user = SampleData.USERS.get(user_id)
+        user = UserModel.find(user_id)
         if user:
-            overrides = SampleData.get_state("role_overrides", {})
-            session["role"] = overrides.get(str(user_id), user["role"])
+            session["role"] = user["role"]
             session["user_id"] = user_id
 
     # ---------- decorators ----------
@@ -92,11 +90,9 @@ class RolesController:
     # ---------- actions ----------
 
     def roles_page(self):
-        overrides = SampleData.get_state("role_overrides", {})
-        users = [dict(u, role=overrides.get(str(u["id"]), u["role"])) for u in SampleData.USERS.values()]
         return render_template(
             "roles.html",
-            users=users,
+            users=UserModel.all_users(),
             roles=self.access.ROLES,
             matrix=self.ACCESS_MATRIX,
             role=self.access.current_role(),
@@ -105,17 +101,16 @@ class RolesController:
 
     def assign_role(self, user_id):
         new_role = request.form.get("role")
-        if new_role not in self.access.ROLES or user_id not in SampleData.USERS:
+        user = UserModel.find(user_id)
+        if new_role not in self.access.ROLES or not user:
             abort(400)
+        if user_id == self.access.current_user_id():
+            flash("You cannot change your own role.", "error")
+            return redirect(url_for("roles.roles_page"))
 
-        # TODO (Sunday): save the new role to the users table in MySQL
-        overrides = dict(SampleData.get_state("role_overrides", {}))
-        overrides[str(user_id)] = new_role          # one primary role per account
-        SampleData.set_state("role_overrides", overrides)
-
-        SampleData.log_action(self.access.current_user_id(), f"Changed role to {new_role}",
-                              SampleData.USERS[user_id]["name"])
-        flash(f"{SampleData.USERS[user_id]['name']} is now '{new_role}'. Applies on next login.")
+        UserModel.set_role(user_id, new_role)          # one primary role per account
+        AuditLogModel.log(self.access.current_user_id(), f"Changed role to {new_role}", user["name"])
+        flash(f"{user['name']} is now '{new_role}'. It applies on their next page load.")
         return redirect(url_for("roles.roles_page"))
 
     def switch_role(self, role):
@@ -123,7 +118,7 @@ class RolesController:
         if not current_app.config.get("RC_DEMO_MODE") or role not in self.access.ROLES:
             abort(404)
         session["role"] = role
-        session["user_id"] = next(u["id"] for u in SampleData.USERS.values() if u["role"] == role)
+        session["user_id"] = next(u["id"] for u in UserModel.all_users() if u["role"] == role)
         return redirect(request.referrer or url_for("auth.dashboard"))
 
     def forbidden(self, error):
