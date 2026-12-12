@@ -1,4 +1,3 @@
-"""Plain MySQL access with PyMySQL. No ORM: every model writes its own SQL."""
 import os
 import pymysql
 from pymysql.cursors import DictCursor
@@ -8,7 +7,7 @@ from werkzeug.security import generate_password_hash
 
 class Database:
 
-    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(_file_)))
 
     # ---------- connection ----------
 
@@ -96,7 +95,7 @@ class Database:
         name = cls._cfg("MYSQL_DATABASE")
         conn = cls.connect(with_database=False)
         with conn.cursor() as cur:
-            cur.execute(f"CREATE DATABASE IF NOT EXISTS `{name}` CHARACTER SET utf8mb4")
+            cur.execute(f"CREATE DATABASE IF NOT EXISTS ⁠ {name} ⁠ CHARACTER SET utf8mb4")
         conn.commit()
         conn.close()
 
@@ -106,6 +105,30 @@ class Database:
         with conn.cursor() as cur:
             for statement in filter(None, (s.strip() for s in sql.split(";"))):
                 cur.execute(statement)
+        conn.commit()
+        conn.close()
+        cls.migrate()
+
+    # Columns added after the first release. CREATE TABLE IF NOT EXISTS never alters an existing
+    # table, so databases created earlier get these through migrate().
+    MIGRATIONS = [
+        ("users", "status", "ENUM('active','suspended') NOT NULL DEFAULT 'active'"),
+        ("lost_reports", "flagged", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("lost_reports", "removed", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("found_reports", "flagged", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("found_reports", "removed", "TINYINT(1) NOT NULL DEFAULT 0"),
+    ]
+
+    @classmethod
+    def migrate(cls):
+        name = cls._cfg("MYSQL_DATABASE")
+        conn = cls.connect()
+        with conn.cursor() as cur:
+            for table, column, definition in cls.MIGRATIONS:
+                cur.execute("SELECT COUNT(*) AS n FROM information_schema.COLUMNS "
+                            "WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s", (name, table, column))
+                if cur.fetchone()["n"] == 0:
+                    cur.execute(f"ALTER TABLE ⁠ {table} ⁠ ADD COLUMN ⁠ {column} ⁠ {definition}")
         conn.commit()
         conn.close()
 
@@ -124,6 +147,7 @@ class Database:
                      ("Maya Shrestha", "maya@mail.com", "9800000003", hashed, "staff"),
                      ("Admin Karki", "admin@mail.com", "9800000004", hashed, "admin"),
                      ("Bikash Rai", "bikash@mail.com", "9800000005", hashed, "user")])
+                cur.execute("UPDATE users SET failed_verifications = 4 WHERE email = 'bikash@mail.com'")
 
             cur.execute("SELECT COUNT(*) AS n FROM recovery_points")
             if cur.fetchone()["n"] == 0:
@@ -145,5 +169,38 @@ class Database:
                     "INSERT INTO found_reports (user_id, category, found_at, location, description, custody, recovery_point_id) "
                     "VALUES (2,'Bag / Backpack', NOW() - INTERVAL 1 DAY, 'Library, near the reading tables', "
                     "'Black backpack with laptop compartment', 'dropped', 1)")
+        conn.commit()
+        conn.close()
+
+    @classmethod
+    def seed_sprint3(cls):
+        """Extra demo reports for duplicates / moderation / alerts. Safe to run again."""
+        conn = cls.connect()
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) AS n FROM lost_reports WHERE description LIKE 'Free iPhone giveaway%'")
+            if cur.fetchone()["n"] == 0:
+                cur.executemany(
+                    "INSERT INTO lost_reports (user_id, category, lost_at, location, description, unique_marks) "
+                    "VALUES (%s,%s, NOW() - INTERVAL %s HOUR, %s, %s, %s)",
+                    [(5, "Electronics", 51, "Durbar Square, Kathmandu", "Black Samsung Galaxy phone, blue cover", "cat sticker on the back"),
+                     (1, "Electronics", 48, "Kathmandu Durbar Square", "Black Samsung Galaxy phone with blue case", "cat sticker on the back"),
+                     (5, "Other", 24, "Online", "Free iPhone giveaway click link", None)])
+                cur.execute(
+                    "INSERT INTO found_reports (user_id, category, found_at, location, description, custody, recovery_point_id) "
+                    "VALUES (2,'Electronics', NOW() - INTERVAL 24 HOUR, 'Basantapur, Kathmandu', "
+                    "'Black Samsung phone with blue case found on bench', 'held', NULL)")
+            # private details used by the ownership-verification questions
+            cur.execute("SELECT id, description, unique_marks FROM lost_reports")
+            for row in cur.fetchall():
+                cur.execute("SELECT COUNT(*) AS n FROM lost_report_attributes WHERE lost_report_id = %s", (row["id"],))
+                if cur.fetchone()["n"] == 0 and row["unique_marks"]:
+                    cur.execute("INSERT INTO lost_report_attributes (lost_report_id, attr_key, attr_value) VALUES (%s,'unique_marks',%s)",
+                                (row["id"], row["unique_marks"]))
+                    words = row["description"].lower()
+                    for colour in ("black", "blue", "red", "white", "green", "brown"):
+                        if colour in words:
+                            cur.execute("INSERT INTO lost_report_attributes (lost_report_id, attr_key, attr_value) VALUES (%s,'colour',%s)",
+                                        (row["id"], colour))
+                            break
         conn.commit()
         conn.close()
