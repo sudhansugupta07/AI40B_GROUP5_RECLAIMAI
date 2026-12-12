@@ -2,7 +2,7 @@ from app.routes.roles_routes import RolesRoutes
 from app.routes.matching_routes import MatchingRoutes
 from app.routes.attribute_extraction_routes import AttributeExtractionRoutes
 from importlib import import_module
-from flask import Blueprint
+from flask import Blueprint, session
 from app.routes.notification_routes import NotificationRoutes
 from app.routes.verification_routes import VerificationRoutes
 from app.controllers.roles_controller import RolesController, AccessControl
@@ -41,10 +41,18 @@ class NewFeatures:
 
     def _template_context(self):
         """Makes `current_role` and `unread_alerts` available in every template (base.html, dashboard.html)."""
-        return {"current_role": self.access.current_role(), "unread_alerts": self.notifications.unread_count()}
+        name = session.get("name", "")
+        words = [w for w in name.split() if w]
+        if len(words) >= 2:
+            initials = words[0][0] + words[-1][0]
+        else:
+            initials = name[:2]
+        return {"current_role": self.access.current_role(),
+                "unread_alerts": self.notifications.unread_count() if session.get("user_id") else 0,
+                "current_user_name": name, "user_initials": initials.upper() or "?"}
 
     def register(self, app):
-        app.config.setdefault("RC_DEMO_MODE", True)        # set to False in config.py for real use
+        app.config.setdefault("RC_DEMO_MODE", False)        # set to False in config.py for real use
 
         for route in self.routes:
             app.register_blueprint(route.register())
