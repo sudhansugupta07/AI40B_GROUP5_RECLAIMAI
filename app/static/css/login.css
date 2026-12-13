@@ -51,9 +51,6 @@ body {
     background-color: white;
     border-radius: 50%;
     color: #15949a;
-    font-size: 45px;
-    font-weight: bold;
-    transform: rotate(45deg);
     display: flex;
     justify-content: center;
     align-items: center;

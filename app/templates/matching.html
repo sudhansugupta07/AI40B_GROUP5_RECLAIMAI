@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}AI Matching{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
@@ -19,11 +20,11 @@
   {% for g in groups %}
   <div class="rc-card">
     <h3>Lost: {{ g.lost.id }} <small>- {{ g.lost.description }}</small></h3>
-    <p class="mt-meta">📍 {{ g.lost.location }} · 🕒 {{ g.lost.when }}</p>
+    <p class="mt-meta">{{ icon('pin') }}{{ g.lost.location }} &nbsp;·&nbsp; {{ icon('clock') }}{{ g.lost.when }}</p>
     {% for m in g.matches %}
     <div class="mt-match">
       <div class="mt-head"><strong>Found {{ m.found.id }}</strong> <span class="rc-badge {{ 'green' if m.score >= 80 else 'amber' }}">{{ m.score }}% match</span></div>
-      <p>{{ m.found.description }}<br><span class="mt-meta">📍 {{ m.found.location }} · time gap {{ m.gap }} h</span></p>
+      <p>{{ m.found.description }}<br><span class="mt-meta">{{ icon('pin') }}{{ m.found.location }} &nbsp;·&nbsp; time gap {{ m.gap }} h</span></p>
       <div class="mt-factors">
         {% for name, val in m.factors.items() %}<div><small>{{ name }} {{ val }}%</small><progress class="rc-progress" value="{{ val }}" max="100"></progress></div>{% endfor %}
       </div>

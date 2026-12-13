@@ -1,8 +1,10 @@
+{% from "_icons.html" import icon %}
 {% extends "base.html" %}
 {% block title %}ReclaimAI - Register{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css') }}">
 {% endblock %}
 
 {% block nav %}{% endblock %}
@@ -14,7 +16,7 @@
     <div class="left">
 
         <div class="logo">
-            <div class="check">✓</div>
+            <div class="check">{{ icon('check', 34, 3) }}</div>
         </div>
 
         <h1>Reclaim<span>AI</span></h1>

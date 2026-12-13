@@ -1,0 +1,3 @@
+/* Line icons used across the site (see templates/_icons.html) */
+.ic { display: inline-block; flex-shrink: 0; vertical-align: -0.2em; }
+.meta-line .ic, .dup-meta .ic, .mt-meta .ic, .rp-meta .ic { width: 15px; height: 15px; margin-right: 5px; opacity: .65; vertical-align: -0.2em; }

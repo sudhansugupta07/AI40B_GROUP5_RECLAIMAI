@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Dashboard{% endblock %}
 
 {% block head %}
@@ -10,7 +11,7 @@
 
     <section class="hero">
         <h1>Welcome back, {{ first_name }}</h1>
-        <p>Connecting what is lost with those who find it, intelligently.</p>
+        <p>Report a lost or found item and follow it until it is handed back.</p>
         <div class="hero-actions">
             <a href="{{ url_for('report_lost.index') }}" class="hero-btn primary">Report a lost item</a>
             <a href="{{ url_for('report_found.index') }}" class="hero-btn">Report a found item</a>
@@ -29,107 +30,107 @@
     <section class="cards">
 
         <a class="feature" href="{{ url_for('report_lost.index') }}">
-            <span class="icon">🔎</span>
+            <span class="icon">{{ icon('search', 22) }}</span>
             <h3>Report a lost item</h3>
             <p>Describe what you lost and where. Our AI starts looking right away.</p>
         </a>
 
         <a class="feature" href="{{ url_for('report_found.index') }}">
-            <span class="icon">📦</span>
+            <span class="icon">{{ icon('package', 22) }}</span>
             <h3>Report a found item</h3>
             <p>Handed something in? Log it safely without revealing identifying marks.</p>
         </a>
 
         <a class="feature" href="{{ url_for('classification.index') }}">
-            <span class="icon">🏷️</span>
+            <span class="icon">{{ icon('tag', 22) }}</span>
             <h3>AI item classification</h3>
             <p>Found something? Log it with a category, location and time so the owner can reclaim it.</p>
         </a>
 
         <a class="feature" href="{{ url_for('upload.index') }}">
-            <span class="icon">📷</span>
+            <span class="icon">{{ icon('camera', 22) }}</span>
             <h3>Photos and evidence</h3>
             <p>Upload photos of your item to improve matching and speed up claim checks.</p>
         </a>
 
         <a class="feature" href="{{ url_for('ai_match.index') }}">
-            <span class="icon">✨</span>
+            <span class="icon">{{ icon('zap', 22) }}</span>
             <h3>AI match and explanation</h3>
             <p>See the best potential match and why the AI thinks it belongs to you.</p>
         </a>
 
         <a class="feature" href="{{ url_for('ownership.index') }}">
-            <span class="icon">🛡️</span>
+            <span class="icon">{{ icon('shield', 22) }}</span>
             <h3>Ownership claim</h3>
             <p>Answer private questions to prove the item is really yours.</p>
         </a>
 
         <a class="feature" href="{{ url_for('recovery.index') }}">
-            <span class="icon">💬</span>
+            <span class="icon">{{ icon('message', 22) }}</span>
             <h3>Recovery status</h3>
             <p>Track your item, chat securely and book a safe handover slot.</p>
         </a>
 
         <a class="feature" href="{{ url_for('search.index') }}">
-            <span class="icon">🗺️</span>
+            <span class="icon">{{ icon('map', 22) }}</span>
             <h3>Search, filters and map</h3>
             <p>Browse every lost and found item and see where it was reported.</p>
         </a>
 
         <!-- ===== Week 1-2 additions ===== -->
         <a class="feature" href="{{ url_for('matching.index') }}">
-            <span class="icon">🤝</span>
+            <span class="icon">{{ icon('link', 22) }}</span>
             <h3>Lost-found AI matching</h3>
             <p>See every lost report ranked against found items with a 0-100% score.</p>
         </a>
 
         <a class="feature" href="{{ url_for('attributes.index') }}">
-            <span class="icon">🧬</span>
+            <span class="icon">{{ icon('sliders', 22) }}</span>
             <h3>Attribute extraction</h3>
             <p>Pull colour, brand, model and marks out of a description or photo.</p>
         </a>
 
         <!-- ===== Sprint 3 additions ===== -->
         <a class="feature" href="{{ url_for('notifications.index') }}">
-            <span class="icon">🔔</span>
+            <span class="icon">{{ icon('bell', 22) }}</span>
             <h3>Match alerts</h3>
             <p>Get notified when a potential match appears and set how sensitive alerts are.</p>
         </a>
 
         {% if current_role in ['user', 'admin'] %}
         <a class="feature" href="{{ url_for('verification.index') }}">
-            <span class="icon">🔐</span>
+            <span class="icon">{{ icon('lock', 22) }}</span>
             <h3>Ownership verification</h3>
             <p>Answer private questions only the real owner knows to unlock the handover.</p>
         </a>
         {% endif %}
 
         <a class="feature" href="{{ url_for('photo_compare.index') }}">
-            <span class="icon">🖼️</span>
+            <span class="icon">{{ icon('image', 22) }}</span>
             <h3>Photo comparison</h3>
             <p>Compare two item photos and see how visually similar they are.</p>
         </a>
 
         <a class="feature" href="{{ url_for('recovery_points.index') }}">
-            <span class="icon">📍</span>
+            <span class="icon">{{ icon('pin', 22) }}</span>
             <h3>Safe recovery points</h3>
             <p>Find verified drop-off locations and schedule a secure handover.</p>
         </a>
 
         <a class="feature" href="{{ url_for('duplicates.index') }}">
-            <span class="icon">🧩</span>
+            <span class="icon">{{ icon('copy', 22) }}</span>
             <h3>Duplicate reports</h3>
             <p>Review reports that look like the same incident and merge or keep them apart.</p>
         </a>
 
         {% if current_role == 'admin' %}
         <a class="feature" href="{{ url_for('roles.roles_page') }}">
-            <span class="icon">👥</span>
+            <span class="icon">{{ icon('users', 22) }}</span>
             <h3>Roles and access</h3>
             <p>Assign one primary role to every account.</p>
         </a>
         <a class="feature" href="{{ url_for('moderation.index') }}">
-            <span class="icon">🛠️</span>
+            <span class="icon">{{ icon('tool', 22) }}</span>
             <h3>Admin moderation</h3>
             <p>Review flagged reports, suspend accounts and check the audit log.</p>
         </a>

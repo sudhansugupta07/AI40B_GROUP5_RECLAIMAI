@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}ReclaimAI - AI Match &amp; Explanation{% endblock %}
 
 {% block head %}
@@ -21,7 +22,7 @@
                 <h3>Your lost report</h3>
 
                 <div class="item-image" id="lostImage">
-                    <div class="image-placeholder">📦</div>
+                    <div class="image-placeholder">{{ icon('package', 56, 1.4) }}</div>
                 </div>
 
                 <h2 id="lostName">Loading...</h2>
@@ -44,7 +45,7 @@
                         <h3>Best potential match</h3>
 
                         <div class="item-image" id="foundImage">
-                            <div class="image-placeholder">📦</div>
+                            <div class="image-placeholder">{{ icon('package', 56, 1.4) }}</div>
                         </div>
 
                         <p class="location" id="foundLocation"></p>

@@ -82,7 +82,8 @@ main h1 {
 }
 
 .image-placeholder {
-    font-size: 65px;
+    color: #8aa3a8;
+    line-height: 0;
 }
 
 

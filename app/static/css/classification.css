@@ -61,7 +61,7 @@ body { background: #e9f4f4; color: #17323a; font-size: 14px; line-height: 1.45; 
 .confirm-hero p { font-size: 13px; opacity: .92; }
 .confirm-tick {
     width: 56px; height: 56px; border-radius: 50%; background: #7df0b0; color: #07515d;
-    display: grid; place-items: center; font-size: 28px; font-weight: 800; margin: 0 auto 14px;
+    display: grid; place-items: center; margin: 0 auto 14px;
 }
 .ref-box {
     display: inline-block; margin: 18px 0 14px; padding: 12px 26px; border-radius: 12px;
