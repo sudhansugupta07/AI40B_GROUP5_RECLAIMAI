@@ -9,7 +9,7 @@ SECRET_KEY = "change-this-to-a-random-secret-key"
 MYSQL_HOST = "localhost"
 MYSQL_PORT = 3306
 MYSQL_USER = "root"
-MYSQL_PASSWORD = "root"
+MYSQL_PASSWORD = "wh@ti$12"
 MYSQL_DATABASE = "reclaim_ai"
 
 # Real login is required now that users live in MySQL (set True only for UI demos)

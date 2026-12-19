@@ -10,11 +10,13 @@
   <h1>Lost &amp; Found AI Matching</h1>
   <p class="rc-sub">Every lost report is compared with found reports on category, description, location and time. Matches are ranked by a 0-100% score.</p>
 
+  {% if is_admin %}<p><a class="rc-btn sm sec" href="{{ url_for('matching.settings') }}">{{ icon('sliders', 15) }} Change weights, radius and time window</a></p>{% endif %}
   <form method="post" action="{{ url_for('matching.rematch') }}" class="rc-card rc-form mt-bar">
     <div><label>Show matches above</label>
       <select name="threshold">{% for t in [30, 40, 50, 55, 60, 70, 80, 90] %}<option value="{{ t }}" {{ 'selected' if t == threshold }}>{{ t }}%</option>{% endfor %}</select></div>
     <div><button class="rc-btn">Re-run matching</button></div>
-    <div class="mt-weights">Weights: {% for k, v in weights.items() %}<span class="rc-badge">{{ k }} {{ (v*100)|int }}%</span> {% endfor %}</div>
+    <div class="mt-weights">Weights: {% for k, v in weights.items() %}<span class="rc-badge">{{ k }} {{ (v*100)|round|int }}%</span> {% endfor %}
+      <small class="mt-meta">Location boost inside {{ '%g'|format(settings.radius_km) }} km. Time window {{ '%g'|format(settings.time_window_hours) }} h.</small></div>
   </form>
 
   {% for g in groups %}
@@ -24,7 +26,11 @@
     {% for m in g.matches %}
     <div class="mt-match">
       <div class="mt-head"><strong>Found {{ m.found.id }}</strong> <span class="rc-badge {{ 'green' if m.score >= 80 else 'amber' }}">{{ m.score }}% match</span></div>
-      <p>{{ m.found.description }}<br><span class="mt-meta">{{ icon('pin') }}{{ m.found.location }} &nbsp;·&nbsp; time gap {{ m.gap }} h</span></p>
+      <p>{{ m.found.description }}<br><span class="mt-meta">{{ icon('pin') }}{{ m.found.location }}</span></p>
+      <ul class="mt-notes">
+        <li>{{ icon('navigation', 15) }}<strong>Distance:</strong> {{ (m.distance ~ ' km') if m.distance is not none else 'not available' }}. {{ m.notes.Location }}.</li>
+        <li>{{ icon('clock', 15) }}<strong>Time gap:</strong> {{ m.gap }} h. {{ m.notes.Time }}.</li>
+      </ul>
       <div class="mt-factors">
         {% for name, val in m.factors.items() %}<div><small>{{ name }} {{ val }}%</small><progress class="rc-progress" value="{{ val }}" max="100"></progress></div>{% endfor %}
       </div>
