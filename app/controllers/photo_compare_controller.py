@@ -70,4 +70,4 @@ class PhotoCompareController:
                 except Exception:
                     error = "Could not read one of the images."
         return render_template("photo_compare.html", result=result, error=error)
-        
+    
