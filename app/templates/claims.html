@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My claims{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>My claims</h1>
+  <p class="rc-sub">A claim moves through Submitted, Under Review and Verification before it is Approved or Rejected. Chat and handover open only after approval.</p>
+
+  {% for c in claims %}
+  {% set idx = stages.index(c.stage) if c.stage in stages else -1 %}
+  <div class="rc-card">
+    <div class="s4-head">
+      <h3>CL-{{ c.id }} <small>Found {{ c.category }} (FR-{{ c.found_report_id }}) · match {{ c.match_score }}%</small></h3>
+      <span class="rc-badge {{ 'green' if c.stage == 'Approved' else 'red' if c.stage == 'Rejected' else 'amber' }}">{{ c.stage }}</span>
+    </div>
+    <ol class="s4-steps">
+      {% for s in stages %}<li class="s4-step {{ 'done' if (loop.index0 < idx or c.stage == 'Approved') else ('current' if loop.index0 == idx) }}">{{ s if s != 'Approved' else 'Approved' }}</li>{% endfor %}
+    </ol>
+    {% if c.stage == 'Rejected' %}<div class="s4-reason"><strong>Reason from the reviewer:</strong> {{ c.rejection_reason }}</div>{% endif %}
+    {% if c.stage == 'Approved' %}<a class="rc-btn sm" href="{{ url_for('recovery.index') }}">{{ icon('message', 15) }} Open chat and handover</a>{% endif %}
+    <details class="s4-more"><summary>Status history ({{ c.history|length }})</summary>
+      <ul class="s4-timeline">
+        {% for h in c.history %}<li><strong>{{ h.stage }}</strong>{% if h.note %} - {{ h.note }}{% endif %}<time>{{ h.created_at.strftime('%d %b %Y, %H:%M') }} · {{ h.actor }}</time></li>{% endfor %}
+      </ul>
+    </details>
+  </div>
+  {% else %}
+  <div class="rc-card rc-empty">You have not submitted a claim yet. Open <a href="{{ url_for('ownership.index') }}">Ownership claim</a> to start one.</div>
+  {% endfor %}
+</div>
+{% endblock %}
