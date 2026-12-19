@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Ownership Verification{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
@@ -18,7 +19,7 @@
     </div>{% else %}<div class="rc-card rc-empty">You have no claims to verify. Submit a claim on a matched item first.</div>{% endfor %}
   {% elif result %}
     <div class="rc-card vf-result {{ 'vf-pass' if result.passed else 'vf-fail' }}">
-      <h2>{{ '✅ Verified' if result.passed else '❌ Verification failed' }}</h2>
+      <h2>{{ icon('check-circle', 22) ~ ' Verified' if result.passed else icon('x-circle', 22) ~ ' Verification failed' }}</h2>
       <progress class="rc-progress" value="{{ result.confidence }}" max="100"></progress>
       <p>Verification confidence: <b>{{ result.confidence }}%</b>. {% if result.wrong %}{{ result.wrong }} incorrect answer(s) lowered your score.{% endif %}</p>
       {% if result.passed %}<p>Your claim moves to staff review. Secure messaging unlocks once it is approved.</p>
@@ -29,7 +30,7 @@
     <form method="post" action="{{ url_for('verification.submit', claim_id=claim.id) }}" class="rc-card rc-form">
       <h3>{{ claim.item }} <small>({{ claim.id }})</small></h3>
       {% for q in questions %}<label>{{ loop.index }}. {{ q.text }}</label><input name="{{ q.key }}" required autocomplete="off">{% endfor %}
-      <p class="vf-note">🔒 Questions use details that are not visible in the public listing.</p>
+      <p class="vf-note">{{ icon('lock', 15) }} Questions use details that are not visible in the public listing.</p>
       <button class="rc-btn">Submit answers</button>
     </form>
   {% endif %}

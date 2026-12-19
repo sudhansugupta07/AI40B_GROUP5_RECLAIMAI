@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Roles & Access{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
@@ -32,7 +33,7 @@
     <div class="rc-table-wrap"><table class="rc-table roles-matrix">
       <tr><th>Action</th>{% for r in roles %}<th>{{ r }}</th>{% endfor %}</tr>
       {% for action, allowed in matrix %}<tr><td>{{ action }}</td>
-        {% for r in roles %}<td>{{ '✔' if r in allowed else '—' }}</td>{% endfor %}</tr>{% endfor %}
+        {% for r in roles %}<td>{{ icon('check', 16, 2.4) if r in allowed else '—' }}</td>{% endfor %}</tr>{% endfor %}
     </table></div>
   </div>
 </div>

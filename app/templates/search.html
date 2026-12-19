@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}ReclaimAI - Search{% endblock %}
 
 {% block head %}
@@ -162,7 +163,7 @@
                         data-description="A set of silver keys was found at reception."
                         data-place="Reception · 13 Sep">
                         <div class="item-image">
-                            <div class="keys-shape">⚿</div>
+                            <div class="keys-shape">{{ icon('key', 40, 1.5) }}</div>
                         </div>
                         <div class="item-details">
                             <h3>Silver keys <span>(Found)</span></h3>

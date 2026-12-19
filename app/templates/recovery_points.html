@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Recovery Points{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
@@ -13,7 +14,7 @@
     {% for p in points %}<div class="rc-card rp-card">
       <span class="rc-badge {{ 'green' if p.verified else 'amber' }}">{{ 'Verified' if p.verified else 'Pending verification' }}</span>
       <h3>{{ p.name }}</h3>
-      <p>📍 {{ p.address }}<br>🏷 {{ p.type }}<br>📞 {{ p.phone }}</p>
+      <p>{{ icon('pin') }}{{ p.address }}<br>{{ icon('tag') }}{{ p.type }}<br>{{ icon('phone') }}{{ p.phone }}</p>
       <a class="rc-btn sm sec" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ p.lat }}&mlon={{ p.lng }}#map=16/{{ p.lat }}/{{ p.lng }}">View on map</a>
       {% if role == 'admin' %}<form method="post" action="{{ url_for('recovery_points.toggle_verify', point_id=p.id) }}" class="rc-inline">
         <button class="rc-btn sm {{ 'sec' if p.verified else 'ok' }}">{{ 'Unverify' if p.verified else 'Verify' }}</button></form>{% endif %}

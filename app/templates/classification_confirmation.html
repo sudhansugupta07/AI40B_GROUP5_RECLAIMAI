@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Report Submitted{% endblock %}
 
 {% block head %}
@@ -9,7 +10,7 @@
 <main class="found-page confirm-page">
 
     <section class="confirm-hero">
-        <div class="confirm-tick">✓</div>
+        <div class="confirm-tick">{{ icon('check', 28, 3) }}</div>
         <h1>Found report submitted</h1>
         <p>Thank you. Keep this reference number to track your report.</p>
         <div class="ref-box">{{ report.reference }}</div>

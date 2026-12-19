@@ -1,3 +1,4 @@
+{% from "_icons.html" import icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,7 @@
     <title>{% block title %}ReclaimAI{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/profile_menu.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -13,7 +15,7 @@
     {% block nav %}
     <header class="navbar">
         <a href="{{ url_for('auth.dashboard') }}" class="brand">
-            <span class="brand-mark">✓</span>
+            <span class="brand-mark">{{ icon('check', 15, 3) }}</span>
             <span>Reclaim<b>AI</b></span>
         </a>
 

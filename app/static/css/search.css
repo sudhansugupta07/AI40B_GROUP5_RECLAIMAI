@@ -301,8 +301,7 @@ button {
 
 .keys-shape {
     color: #667d84;
-    font-size: 39px;
-    transform: rotate(90deg);
+    line-height: 0;
 }
 
 .empty-message {

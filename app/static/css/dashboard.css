@@ -4,7 +4,7 @@ body { background: #e9f4f4; color: #17323a; }
 
 /* Hero */
 .hero {
-    background: linear-gradient(135deg, #07515d, #15949a);
+    background: #0b4f5c;
     color: #fff;
     border-radius: 18px;
     padding: 38px 40px;
@@ -36,15 +36,12 @@ body { background: #e9f4f4; color: #17323a; }
 .feature {
     background: #fff; border: 1px solid #cfe0e2; border-radius: 14px;
     padding: 22px; text-decoration: none; color: inherit;
-    transition: transform .15s, box-shadow .15s, border-color .15s;
+    transition: border-color .15s, background .15s;
 }
-.feature:hover {
-    transform: translateY(-3px); border-color: #8cc6c9;
-    box-shadow: 0 8px 20px rgba(15, 106, 121, .12);
-}
+.feature:hover { border-color: #0f6a79; background: #fbfefe; }
 .feature .icon {
     display: grid; place-items: center; width: 44px; height: 44px;
-    border-radius: 12px; background: #dcefee; font-size: 22px; margin-bottom: 14px;
+    border-radius: 10px; background: #e3f0f1; color: #0b4f5c; margin-bottom: 14px;
 }
 .feature h3 { font-size: 14px; font-weight: 700; color: #0b4f5c; margin-bottom: 6px; }
 .feature p { font-size: 12px; line-height: 1.55; color: #6b8389; }

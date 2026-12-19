@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Duplicate Reports{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
@@ -18,7 +19,7 @@
       {% for r in (p.a, p.b) %}<div class="dup-side">
         <h4>{{ r.id }} <small>({{ r.type }})</small></h4>
         <p>{{ r.description }}</p>
-        <p class="dup-meta">📍 {{ r.location }}<br>🕒 {{ r.when }}<br>👤 {{ users[r.user_id].name }}</p>
+        <p class="dup-meta">{{ icon('pin') }}{{ r.location }}<br>{{ icon('clock') }}{{ r.when }}<br>{{ icon('user') }}{{ users[r.user_id].name }}</p>
       </div>{% endfor %}
     </div>
     <div class="dup-factors">
@@ -31,6 +32,6 @@
     </form>
     {% endif %}
   </div>
-  {% else %}<div class="rc-card rc-empty">No duplicate reports found. 🎉</div>{% endfor %}
+  {% else %}<div class="rc-card rc-empty">No duplicate reports found.</div>{% endfor %}
 </div>
 {% endblock %}

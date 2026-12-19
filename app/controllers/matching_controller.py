@@ -1,85 +1,106 @@
-from datetime import datetime
-from difflib import SequenceMatcher
 from flask import render_template, request, redirect, url_for, flash
-from app.controllers.sample_data import SampleData
+from app.controllers.match_scorer import MatchScorer
 from app.controllers.roles_controller import AccessControl
+from app.controllers.sample_data import SampleData
+from app.models.audit_log_model import AuditLogModel
+from app.models.match_models import MatchResultModel, MatchSettingsModel
 from app.models.report_model import ReportModel
 
 
 class MatchingController:
-    """Sprint 1 - Story 4.1 Lost-found AI matching.
+    """Lost-found matching. The score is a weighted mix of four factors (see MatchScorer) and every match is
+    stored with its factor scores. Administrators can change the weights, radius and time window."""
 
-    The 0-100 score mixes FOUR independent factors, so no single factor can give a high score alone.
-    """
-
-    WEIGHTS = {"Category": 0.20, "Description": 0.30, "Location": 0.25, "Time": 0.25}
-    DEFAULT_THRESHOLD = 55
-    MAX_GAP_HOURS = 72          # a bigger time gap scores 0 for the Time factor
+    STORE_FROM = 30             # matches scoring at least this are saved in the match_results table
 
     def __init__(self):
         self.access = AccessControl()
 
     # ---------- helpers ----------
 
-    def _text_similarity(self, first, second):
-        return SequenceMatcher(None, first.lower(), second.lower()).ratio()
-
-    def _location_similarity(self, first, second):
-        words_a = set(first.lower().replace(",", " ").split())
-        words_b = set(second.lower().replace(",", " ").split())
-        for area in SampleData.NEARBY_AREAS:
-            if words_a & area and words_b & area:
-                return 0.85                      # both places are in the same named area
-        return self._text_similarity(first, second)
-
-    def _gap_hours(self, first, second):
-        fmt = SampleData.TIME_FORMAT
-        return abs((datetime.strptime(first, fmt) - datetime.strptime(second, fmt)).total_seconds()) / 3600
-
     def score(self, lost, found):
-        """Returns (total 0-100, per-factor scores, time gap in hours)."""
-        gap = self._gap_hours(lost["when"], found["when"])
-        factors = {
-            "Category": 1.0 if lost["category"] == found["category"] else 0.0,
-            "Description": self._text_similarity(lost["description"], found["description"]),
-            "Location": self._location_similarity(lost["location"], found["location"]),
-            "Time": max(0.0, 1 - gap / self.MAX_GAP_HOURS),
-        }
-        total = round(sum(self.WEIGHTS[name] * value for name, value in factors.items()) * 100)
-        return total, {name: round(value * 100) for name, value in factors.items()}, round(gap, 1)
+        """Compatibility helper: (total 0-100, per-factor scores, time gap in hours)."""
+        result = MatchScorer().compute(lost, found)
+        return result["total"], result["factors"], result["gap_hours"]
 
     def run_matching(self, threshold):
+        scorer = MatchScorer()
         reports = ReportModel.all_reports(exclude_removed=True, open_only=True)
         user_id, role = self.access.current_user_id(), self.access.current_role()
         lost_reports = [r for r in reports if r["type"] == "lost"
                         and (role in ("admin", "staff") or r["user_id"] == user_id)]
         found_reports = [r for r in reports if r["type"] == "found"]
 
-        groups = []
+        groups, to_store = [], []
         for lost in lost_reports:
             ranked = []
             for found in found_reports:
-                total, factors, gap = self.score(lost, found)
-                if total >= threshold:           # only matches above the relevance threshold
-                    ranked.append({"found": found, "score": total, "factors": factors, "gap": gap})
+                result = scorer.compute(lost, found)
+                if result["total"] >= self.STORE_FROM:
+                    to_store.append(MatchResultModel.row(lost["raw_id"], found["raw_id"], result))
+                if result["total"] >= threshold:         # only matches above the relevance threshold
+                    ranked.append({"found": found, "score": result["total"], "factors": result["factors"],
+                                   "gap": result["gap_hours"], "distance": result["distance_km"],
+                                   "notes": result["notes"]})
             groups.append({"lost": lost, "matches": sorted(ranked, key=lambda m: m["score"], reverse=True)})
-        return groups
+        MatchResultModel.save_many(to_store)             # factor scores are saved beside the final score
+        return groups, scorer
 
     # ---------- actions ----------
 
     def index(self):
-        threshold = SampleData.get_state("match_threshold", self.DEFAULT_THRESHOLD)
-        return render_template("matching.html", groups=self.run_matching(threshold),
-                               threshold=threshold, weights=self.WEIGHTS)
+        default = int(MatchSettingsModel.load()["default_threshold"])
+        threshold = SampleData.get_state("match_threshold", default)
+        groups, scorer = self.run_matching(threshold)
+        return render_template("matching.html", groups=groups, threshold=threshold, weights=scorer.weights,
+                               settings=scorer.settings, is_admin=self.access.current_role() == "admin")
 
     def rematch(self):
         """Manual re-match button with a configurable threshold."""
+        default = int(MatchSettingsModel.load()["default_threshold"])
         try:
-            threshold = max(10, min(95, int(request.form.get("threshold", self.DEFAULT_THRESHOLD))))
+            threshold = max(10, min(95, int(request.form.get("threshold", default))))
         except ValueError:
-            threshold = self.DEFAULT_THRESHOLD
+            threshold = default
         SampleData.set_state("match_threshold", threshold)
 
-        total = sum(len(group["matches"]) for group in self.run_matching(threshold))
-        flash(f"Re-match complete: {total} match(es) above {threshold}%.")
+        groups, _ = self.run_matching(threshold)
+        flash(f"Re-match complete: {sum(len(g['matches']) for g in groups)} match(es) above {threshold}%.")
         return redirect(url_for("matching.index"))
+
+    def settings(self):
+        return render_template("match_settings.html", s=MatchSettingsModel.load(),
+                               max_weight=MatchSettingsModel.MAX_SINGLE_WEIGHT, errors=[])
+
+    def save_settings(self):
+        names = ("weight_category", "weight_description", "weight_location", "weight_time",
+                 "radius_km", "location_boost", "time_window_hours", "default_threshold")
+        values, errors = {}, []
+        for name in names:
+            try:
+                values[name] = float(request.form.get(name, ""))
+            except ValueError:
+                errors.append(f"{name.replace('_', ' ').capitalize()} must be a number.")
+        if not errors:
+            weights = [values[n] for n in names[:4]]
+            if round(sum(weights)) != 100:
+                errors.append(f"The four weights must add up to 100% (they add up to {sum(weights):g}%).")
+            if any(w < 5 or w > MatchSettingsModel.MAX_SINGLE_WEIGHT for w in weights):
+                errors.append(f"Each weight must be between 5% and {MatchSettingsModel.MAX_SINGLE_WEIGHT}%, so no single factor can decide a match alone.")
+            if not 0.1 <= values["radius_km"] <= 50:
+                errors.append("The radius must be between 0.1 and 50 km.")
+            if not 0 <= values["location_boost"] <= 50:
+                errors.append("The location boost must be between 0 and 50.")
+            if not 6 <= values["time_window_hours"] <= 720:
+                errors.append("The time window must be between 6 and 720 hours.")
+            if not 10 <= values["default_threshold"] <= 95:
+                errors.append("The default threshold must be between 10 and 95.")
+        if errors:
+            return render_template("match_settings.html", s={**MatchSettingsModel.load(), **values},
+                                   max_weight=MatchSettingsModel.MAX_SINGLE_WEIGHT, errors=errors), 400
+
+        MatchSettingsModel.save(values)
+        AuditLogModel.log(self.access.current_user_id(), "Match settings changed",
+                          ", ".join(f"{n.replace('weight_', '')} {values[n]:g}" for n in names[:4]))
+        flash("Match settings saved. New scores use them straight away.")
+        return redirect(url_for("matching.settings"))
