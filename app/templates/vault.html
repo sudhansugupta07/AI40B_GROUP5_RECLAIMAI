@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Belongings vault{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Belongings vault</h1>
+  <p class="rc-sub">Register important things now. If one goes missing, create the lost report in one click. Only you can see these items.</p>
+
+  <form class="rc-card s4-add" method="post" action="{{ url_for('vault.add') }}" enctype="multipart/form-data">
+    <div><label for="name">Item name</label><input id="name" name="name" maxlength="100" placeholder="e.g. Black laptop bag" required></div>
+    <div><label for="category">Category</label>
+      <select id="category" name="category" required><option value="">Select</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div><label for="usual_location">Where it is usually kept</label><input id="usual_location" name="usual_location" maxlength="255" placeholder="e.g. Library"></div>
+    <div><label for="identifying_details">Identifying details (private)</label><input id="identifying_details" name="identifying_details" maxlength="255" placeholder="marks, stickers, serial"></div>
+    <div><label for="description">Description</label><input id="description" name="description" placeholder="Colour, brand, what is inside"></div>
+    <div><label for="photo">Photo (optional)</label><input id="photo" type="file" name="photo" accept="image/jpeg,image/png"></div>
+    <div><button class="rc-btn" type="submit">{{ icon('plus', 15) }} Add to vault</button></div>
+  </form>
+
+  <div class="s4-items">
+    {% for item in items %}
+    <div class="s4-item">
+      <div class="s4-thumb">{% if item.photo %}<img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}" alt="{{ item.name }}">{% else %}{{ icon('package', 40, 1.4) }}{% endif %}</div>
+      <h3>{{ item.name }}</h3>
+      <span class="rc-badge blue">{{ item.category }}</span>
+      {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+      {% if item.identifying_details %}<p>{{ icon('lock', 14) }} {{ item.identifying_details }}</p>{% endif %}
+      <form method="post" action="{{ url_for('vault.to_lost', item_id=item.id) }}" class="s4-row">
+        <input type="text" name="location" value="{{ item.usual_location or '' }}" placeholder="Where did you lose it?" aria-label="Where did you lose it?">
+        <button class="rc-btn sm danger" type="submit">{{ icon('search', 14) }} I lost this</button>
+      </form>
+      <details class="s4-more"><summary>{{ icon('edit', 14) }} Edit</summary>
+        <form method="post" action="{{ url_for('vault.update', item_id=item.id) }}" enctype="multipart/form-data" class="s4-add" style="margin-top:10px">
+          <div><label>Name</label><input name="name" value="{{ item.name }}" maxlength="100" required></div>
+          <div><label>Category</label><select name="category">{% for c in categories %}<option {{ 'selected' if c == item.category }}>{{ c }}</option>{% endfor %}</select></div>
+          <div><label>Usually kept at</label><input name="usual_location" value="{{ item.usual_location or '' }}"></div>
+          <div><label>Identifying details</label><input name="identifying_details" value="{{ item.identifying_details or '' }}"></div>
+          <div><label>Description</label><input name="description" value="{{ item.description or '' }}"></div>
+          <div><label>New photo</label><input type="file" name="photo" accept="image/jpeg,image/png"></div>
+          <div><button class="rc-btn sm" type="submit">Save changes</button></div>
+        </form>
+      </details>
+      <form method="post" action="{{ url_for('vault.delete', item_id=item.id) }}" onsubmit="return confirm('Remove this item from your vault?');">
+        <button class="rc-btn sm sec" type="submit">{{ icon('trash', 14) }} Remove</button>
+      </form>
+    </div>
+    {% else %}<div class="rc-card rc-empty" style="grid-column:1/-1">Your vault is empty. Add the things you would hate to lose.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
