@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
 from flask import render_template, request, redirect, url_for, flash, abort
 from app.controllers.roles_controller import AccessControl
+from app.controllers.trust_service import TrustService
+from app.models.user_model import UserModel
 from app.models.recovery_case_model import RecoveryCaseModel
 
 
@@ -60,8 +62,13 @@ class RecoveryController:
                 times.append({"time": t, "taken": stamp in [datetime.strptime(x, self.SLOT_FMT) for x in taken] or stamp <= now})
             slots.append({"day": day.isoformat(), "label": day.strftime("%a %d %b"), "times": times})
 
+        other_id = case["finder_id"] if user_id == case["claimant_id"] else case["claimant_id"]
+        other = UserModel.find(other_id)
+        counterpart = {"id": other_id, "role": "Finder" if user_id == case["claimant_id"] else "Owner",
+                       "score": other["trust_score"], "level": TrustService.level(other["trust_score"])} \
+            if user_id in (case["claimant_id"], case["finder_id"]) else None
         return render_template(
-            "recovery.html", case=case, stages=self.STAGES, note=self.NOTES.get(case["stage"], ""),
+            "recovery.html", case=case, counterpart=counterpart, stages=self.STAGES, note=self.NOTES.get(case["stage"], ""),
             messages=RecoveryCaseModel.messages(case["id"]), user_id=user_id, slots=slots,
             is_staff=self._is_staff())
 
@@ -104,5 +111,6 @@ class RecoveryController:
         else:
             RecoveryCaseModel.mark_handed_over(case["id"])
             RecoveryCaseModel.add_message(case["id"], "Staff confirmed the handover. Case closed.")
+            TrustService.award_recovery(case["id"])
             flash("Handover confirmed.")
         return redirect(url_for("recovery.index", case_id=case_id))
