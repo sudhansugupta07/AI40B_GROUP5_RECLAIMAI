@@ -1,7 +1,7 @@
 import re
 from difflib import SequenceMatcher
 from flask import render_template, request, redirect, url_for, flash
-from app.controllers.claim_service import ClaimService
+from app.controllers.match_scorer import MatchScorer
 from app.controllers.matching_controller import MatchingController
 from app.controllers.roles_controller import AccessControl
 from app.controllers.sample_data import SampleData
@@ -48,16 +48,16 @@ class OwnershipController:
         found_id = request.args.get("found_id", type=int) or request.form.get("found_id", type=int)
         if found_id:
             return FoundReportModel.find(found_id)
-        best, best_score = None, -1
+        best, best_score, scorer = None, -1, MatchScorer()
         for found in FoundReportModel.open_reports(exclude_user_id=user_id):
-            score = self.matcher.score(self._as_match_input(lost, "lost_at"), self._as_match_input(found, "found_at"))[0]
+            score = scorer.compute(self._as_match_input(lost, "lost_at"), self._as_match_input(found, "found_at"))["total"]
             if score > best_score:
                 best, best_score = found, score
         return best
 
     @staticmethod
     def _tracker(status):
-        done = {None: 1, "pending": 1, "review": 2, "rejected": 2, "verified": 3}[status]
+        done = {None: 1, "Submitted": 2, "Under Review": 2, "Verification": 2, "Approved": 3, "Rejected": 2}[status]
         names = ["Match found", "Answer questions", "Verification", "Handover"]
         steps = []
         for i, name in enumerate(names, start=1):
@@ -69,11 +69,12 @@ class OwnershipController:
         match_score = claim["match_score"] if claim else (
             self.matcher.score(self._as_match_input(lost, "lost_at"), self._as_match_input(found, "found_at"))[0]
             if found and lost else 0)
-        case = RecoveryCaseModel.for_claim(claim["id"]) if claim and claim["status"] == "verified" else None
+        case = RecoveryCaseModel.for_claim(claim["id"]) if claim and claim["stage"] == "Approved" else None
         return render_template(
             "ownership.html", found=found, lost=lost, claim=claim, case=case, match_score=match_score,
             questions=self._questions(lost) if lost else [], answers=answers or {}, errors=errors or {},
-            tracker=self._tracker(claim["status"] if claim else None)), status
+            tracker=self._tracker(claim["stage"] if claim else None),
+            history=ClaimModel.history(claim["id"]) if claim else []), status
 
     # ---------- actions ----------
 
@@ -114,12 +115,9 @@ class OwnershipController:
                                      match_score=match_score, verification_confidence=confidence, status=status)
         ClaimModel.add_answers(claim_id, [(question, answers[name]) for name, question, _ in questions])
 
-        if status == "verified":
-            ClaimService.activate(claim_id)
-            flash("Ownership verified.")
-        elif status == "rejected":
+        # every claim starts the review workflow; staff move it forward (Claims > Review)
+        ClaimModel.log_stage(claim_id, "Submitted", user_id, f"Claim submitted. Answers matched {confidence}%")
+        if status == "rejected":
             UserModel.add_failed_verification(user_id)
-            flash("Verification failed. False claims are logged.", "error")
-        else:
-            flash("Your answers need a staff review.")
+        flash(f"Claim CL-{claim_id} submitted. A staff member will review it and you can follow it under Claims.")
         return redirect(url_for("ownership.index", found_id=found["id"]))
