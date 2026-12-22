@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Trust score{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>{{ 'My profile' if own else person.name.split(' ')[0] }}</h1>
+  <p class="rc-sub">{% if own %}{{ person.name }} · {{ person.email }} · {{ person.role|capitalize }}{% else %}Trust score for someone you are dealing with. Contact details stay hidden.{% endif %}</p>
+
+  <div class="rc-card s4-score">
+    <div class="s4-dial" style="--v: {{ score }}"><span>{{ score }}</span></div>
+    <div>
+      <h2 style="margin:0">{{ level }}</h2>
+      <p class="rc-sub" style="margin:4px 0 12px">Score out of 100. Everyone starts at {{ base }}.</p>
+      <div class="s4-stats">
+        <div><strong>{{ summary.recoveries }}</strong><span>Items recovered</span></div>
+        <div><strong>{{ summary.approved }}</strong><span>Claims approved</span></div>
+        <div><strong>{{ summary.verified }}</strong><span>Questions passed</span></div>
+        <div><strong>{{ summary.rejected }}</strong><span>Claims rejected</span></div>
+        <div><strong>{{ summary.failed }}</strong><span>Questions failed</span></div>
+      </div>
+    </div>
+  </div>
+
+  {% if events %}
+  <div class="rc-card rc-table-wrap">
+    <h3 style="margin-top:0">What changed the score</h3>
+    <table class="rc-table"><thead><tr><th>Date</th><th>What happened</th><th>Reference</th><th>Points</th></tr></thead><tbody>
+      {% for e in events %}<tr><td>{{ e.created_at.strftime('%d %b %Y') }}</td><td>{{ e.label }}</td><td>{{ e.ref }}</td>
+        <td class="{{ 's4-pos' if e.points > 0 else 's4-neg' }}">{{ '+' if e.points > 0 }}{{ e.points }}</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  {% endif %}
+
+  <div class="rc-card">
+    <h3 style="margin-top:0">How the score works</h3>
+    <p class="rc-sub">It only counts things the system recorded. Ratings from other users are never used.</p>
+    <ul>{% for key, pts in points.items() %}<li>{{ labels[key] }}: <span class="{{ 's4-pos' if pts > 0 else 's4-neg' }}">{{ '+' if pts > 0 }}{{ pts }}</span></li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}
