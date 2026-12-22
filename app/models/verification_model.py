@@ -7,7 +7,7 @@ class VerificationModel(BaseModel):
     primary_key = "claim_id"
     columns = ("status", "confidence", "attempts")
 
-    CLAIM_SQL = ("SELECT cl.id, cl.user_id, cl.status AS claim_status, cl.lost_report_id, cl.found_report_id, "
+    CLAIM_SQL = ("SELECT cl.id, cl.user_id, cl.status AS claim_status, cl.stage, cl.lost_report_id, cl.found_report_id, "
                  "f.category, f.description FROM ownership_claims cl "
                  "JOIN found_reports f ON f.id = cl.found_report_id ")
 
@@ -29,4 +29,3 @@ class VerificationModel(BaseModel):
             "INSERT INTO verification_results (claim_id, status, confidence, attempts) VALUES (%s,%s,%s,%s) "
             "ON DUPLICATE KEY UPDATE status = VALUES(status), confidence = VALUES(confidence), attempts = VALUES(attempts)",
             (claim_id, status, confidence, attempts))
-        
