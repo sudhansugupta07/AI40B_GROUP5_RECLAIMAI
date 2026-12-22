@@ -1,3 +1,5 @@
+-- ReclaimAI MySQL schema (plain SQL, no ORM). Run with:  python init_db.py
+
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -7,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
     role ENUM('user','finder','staff','admin') NOT NULL DEFAULT 'user',
     failed_verifications INT NOT NULL DEFAULT 0,
     status ENUM('active','suspended') NOT NULL DEFAULT 'active',
+    trust_score INT NOT NULL DEFAULT 50,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -71,6 +74,8 @@ CREATE TABLE IF NOT EXISTS ownership_claims (
     match_score INT NOT NULL DEFAULT 0,
     verification_confidence INT NULL,
     status ENUM('pending','verified','review','rejected') NOT NULL DEFAULT 'pending',
+    stage ENUM('Submitted','Under Review','Verification','Approved','Rejected') NOT NULL DEFAULT 'Submitted',
+    rejection_reason VARCHAR(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_user_found (user_id, found_report_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -202,6 +207,80 @@ CREATE TABLE IF NOT EXISTS saved_attributes (
     brand VARCHAR(100) NULL,
     model VARCHAR(100) NULL,
     marks VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ================= Sprint 4 =================
+
+-- Stories 3.4 / 3.5: named places with coordinates, used to measure the distance between two locations
+CREATE TABLE IF NOT EXISTS areas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    keywords VARCHAR(255) NOT NULL,
+    lat DECIMAL(9,6) NOT NULL,
+    lng DECIMAL(9,6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 4.5: factor weights, radius and time window (editable by an administrator)
+CREATE TABLE IF NOT EXISTS match_settings (
+    name VARCHAR(40) PRIMARY KEY,
+    value VARCHAR(40) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 4.5: the final match record with every contributing factor score stored beside it
+CREATE TABLE IF NOT EXISTS match_results (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    lost_report_id INT NOT NULL,
+    found_report_id INT NOT NULL,
+    total INT NOT NULL,
+    category_score INT NOT NULL,
+    description_score INT NOT NULL,
+    location_score INT NOT NULL,
+    time_score INT NOT NULL,
+    distance_km DECIMAL(8,2) NULL,
+    gap_hours DECIMAL(8,1) NOT NULL DEFAULT 0,
+    computed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_match (lost_report_id, found_report_id),
+    FOREIGN KEY (lost_report_id) REFERENCES lost_reports(id) ON DELETE CASCADE,
+    FOREIGN KEY (found_report_id) REFERENCES found_reports(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 5.4: every stage change of a claim, with who did it and when
+CREATE TABLE IF NOT EXISTS claim_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    claim_id INT NOT NULL,
+    stage ENUM('Submitted','Under Review','Verification','Approved','Rejected') NOT NULL,
+    actor_id INT NULL,
+    note VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_claim (claim_id),
+    FOREIGN KEY (claim_id) REFERENCES ownership_claims(id) ON DELETE CASCADE,
+    FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 1.5: what raised or lowered a user's trust score (never based on peer ratings)
+CREATE TABLE IF NOT EXISTS trust_events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    event VARCHAR(40) NOT NULL,
+    points INT NOT NULL,
+    ref VARCHAR(40) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_trust (user_id, event, ref),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 2.5: registered belongings vault (private to the owner)
+CREATE TABLE IF NOT EXISTS vault_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    description TEXT NULL,
+    identifying_details VARCHAR(255) NULL,
+    usual_location VARCHAR(255) NULL,
+    photo VARCHAR(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
