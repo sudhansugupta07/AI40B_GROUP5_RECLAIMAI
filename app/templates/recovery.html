@@ -64,6 +64,9 @@
       <div class="map" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="pin"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#f2994a"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
       </div>
+      {% if counterpart %}
+      <p class="muted" id="counterpartTrust"><a href="{{ url_for('trust.user_trust', user_id=counterpart.id) }}">{{ counterpart.role }}</a> trust score: <strong>{{ counterpart.score }}/100</strong> ({{ counterpart.level }})</p>
+      {% endif %}
       <h3 id="pointName">{{ case.point_name or 'To be confirmed' }}</h3>
       <p class="muted">Verified recovery point · Open 9 AM – 5 PM</p>
       {% if case.stage >= 4 %}
