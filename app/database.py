@@ -24,7 +24,7 @@ class Database:
             host=cls._cfg("MYSQL_HOST", "localhost"),
             port=int(cls._cfg("MYSQL_PORT", 3306)),
             user=cls._cfg("MYSQL_USER", "root"),
-            password=cls._cfg("MYSQL_PASSWORD", "15507"),
+            password=cls._cfg("MYSQL_PASSWORD", "root"),
             database=cls._cfg("MYSQL_DATABASE") if with_database else None,
             charset="utf8mb4",
             cursorclass=DictCursor,
