@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Claim review{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Claim review</h1>
+  <p class="rc-sub">Move each claim one stage at a time. Every change is saved with your name and the time. A rejection needs a reason the owner can read.</p>
+
+  <div class="s4-pills">
+    <a class="s4-pill {{ 'on' if not active }}" href="{{ url_for('claims.review') }}">All</a>
+    {% for s in stages %}<a class="s4-pill {{ 'on' if active == s }}" href="{{ url_for('claims.review', stage=s) }}">{{ s }} ({{ counts[s] }})</a>{% endfor %}
+  </div>
+
+  <div class="rc-card rc-table-wrap">
+    <table class="rc-table">
+      <thead><tr><th>Claim</th><th>Owner</th><th>Item</th><th>Match</th><th>Private questions</th><th>Stage</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for c in claims %}
+      <tr>
+        <td><strong>CL-{{ c.id }}</strong><br><small>{{ c.created_at.strftime('%d %b %Y') }}</small></td>
+        <td>{{ c.claimant }}</td>
+        <td>{{ c.category }}<br><small>FR-{{ c.found_report_id }}</small></td>
+        <td>{{ c.match_score }}%</td>
+        <td>Answers at claim: {{ c.verification_confidence }}%<br>
+            {% if c.check_confidence is not none %}Questions page: {{ c.check_confidence }}% ({{ c.check_attempts }} attempt{{ 's' if c.check_attempts != 1 }}){% else %}<small>Questions not taken</small>{% endif %}</td>
+        <td><span class="rc-badge {{ 'green' if c.stage == 'Approved' else 'red' if c.stage == 'Rejected' else 'amber' }}">{{ c.stage }}</span>
+            {% if c.rejection_reason %}<br><small>{{ c.rejection_reason }}</small>{% endif %}</td>
+        <td>
+          {% if c.stage in next_stage %}
+          <div class="s4-actions">
+            {% for target in next_stage[c.stage] if target != 'Rejected' %}
+            <form method="post" action="{{ url_for('claims.advance', claim_id=c.id) }}">
+              <input type="hidden" name="target" value="{{ target }}"><input type="hidden" name="back" value="{{ active or '' }}">
+              <button class="rc-btn sm ok">{{ 'Approve' if target == 'Approved' else 'Move to ' ~ target }}</button>
+            </form>
+            {% endfor %}
+            <form method="post" action="{{ url_for('claims.advance', claim_id=c.id) }}">
+              <input type="hidden" name="target" value="Rejected"><input type="hidden" name="back" value="{{ active or '' }}">
+              <input type="text" name="reason" placeholder="Reason for rejecting" maxlength="255" required>
+              <button class="rc-btn sm danger">Reject</button>
+            </form>
+          </div>
+          {% else %}<small>Closed</small>{% endif %}
+          <details class="s4-more"><summary>History</summary>
+            <ul class="s4-timeline">{% for h in c.history %}<li><strong>{{ h.stage }}</strong>{% if h.note %} - {{ h.note }}{% endif %}<time>{{ h.created_at.strftime('%d %b %Y, %H:%M') }} · {{ h.actor }}</time></li>{% endfor %}</ul>
+          </details>
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="7" class="rc-empty">No claims in this stage.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
