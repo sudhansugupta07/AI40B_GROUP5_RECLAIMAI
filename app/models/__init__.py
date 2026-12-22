@@ -13,3 +13,5 @@ from app.models.alert_model import AlertSettingsModel, MatchAlertModel
 from app.models.handover_model import HandoverModel
 from app.models.attribute_model import LostAttributeModel, SavedAttributeModel
 from app.models.verification_model import VerificationModel
+from app.models.match_models import MatchSettingsModel, AreaModel, MatchResultModel
+from app.models.vault_model import VaultModel
