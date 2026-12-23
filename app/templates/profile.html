@@ -25,6 +25,24 @@
     </div>
   </div>
 
+  {% if own %}
+  <div class="s5-two-forms">
+    <form class="rc-card s5-form" method="post" action="{{ url_for('auth.update_profile') }}">
+      <h3 style="margin-top:0">Your details</h3>
+      <label for="pname">Full name</label><input id="pname" name="name" value="{{ person.name }}" required>
+      <label for="pphone">Phone</label><input id="pphone" name="phone" value="{{ person.phone or '' }}">
+      <label>Email</label><input value="{{ person.email }}" disabled>
+      <p><button class="rc-btn sm" type="submit">Save details</button></p>
+    </form>
+    <form class="rc-card s5-form" method="post" action="{{ url_for('auth.change_password') }}">
+      <h3 style="margin-top:0">Change password</h3>
+      <label for="cur">Current password</label><input id="cur" type="password" name="current" required>
+      <label for="new">New password</label><input id="new" type="password" name="new" minlength="8" required>
+      <p><button class="rc-btn sm" type="submit">Change password</button></p>
+    </form>
+  </div>
+  {% endif %}
+
   {% if events %}
   <div class="rc-card rc-table-wrap">
     <h3 style="margin-top:0">What changed the score</h3>
