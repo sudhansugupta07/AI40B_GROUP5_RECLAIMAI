@@ -55,7 +55,7 @@
                         <div class="match-heading"><h3>Why this matched</h3><span class="percentage">{{ match.score }}% match</span></div>
                         <ul class="s5-metrics">
                             {% for f in match.explanation.factors if f.score is not none %}
-                            <li><span>{{ f.name }}</span><div class="s5-bar"><span style="width: {{ f.score }}%"></span></div><b>{{ f.score }}%</b></li>
+                            <li><span>{{ f.name }}</span><progress class="s5-bar" max="100" value="{{ f.score }}" aria-label="{{ f.name }} score"></progress><b>{{ f.score }}%</b></li>
                             {% endfor %}
                         </ul>
                     </div>
