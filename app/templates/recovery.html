@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Recovery Tracking &amp; Secure Chat{% endblock %}
 
 {% block head %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/recovery.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -50,6 +52,11 @@
         </div>
         {% endfor %}
       </div>
+      <details class="s5-report"><summary>{{ icon('flag', 14) }} Report this chat</summary>
+        <form method="post" action="{{ url_for('recovery.report_chat', case_id=case.id) }}" style="display:flex;gap:8px;margin-top:8px">
+          <input type="text" name="reason" maxlength="255" placeholder="What is wrong? (abuse, suspicious behaviour...)" required style="flex:1;padding:7px;border:1px solid #d1d5db;border-radius:8px">
+          <button class="btn-primary" type="submit">Report</button>
+        </form></details>
       {% if case.stage < 4 %}
       <form class="composer" id="chatForm" method="post" action="{{ url_for('recovery.send_message', case_id=case.id) }}" autocomplete="off">
         <input type="text" id="chatInput" name="message" placeholder="Type a message..." aria-label="Type a message" maxlength="300">
