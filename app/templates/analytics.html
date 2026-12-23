@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Analytics{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Recovery analytics</h1>
+  <p class="rc-sub">Where things go missing, what goes missing, and how many come back.</p>
+  <form method="get" class="rc-card s5-filters">
+    <div><label for="date_from">From</label><input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}"></div>
+    <div><label for="date_to">To</label><input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}"></div>
+    <div><label for="category">Category</label><select id="category" name="category"><option value="">All</option>{% for c in categories %}<option {{ 'selected' if c == filters.category }}>{{ c }}</option>{% endfor %}</select></div>
+    <div><button class="rc-btn sm">Apply</button> <a class="rc-btn sm sec" href="{{ url_for('analytics.index') }}">Clear</a>
+         <a class="rc-btn sm sec" href="{{ url_for('analytics.export', date_from=filters.date_from, date_to=filters.date_to, category=filters.category) }}">{{ icon('download', 15) }} Export CSV</a></div>
+  </form>
+
+  <div class="s5-stats">
+    <div class="s5-stat"><strong>{{ data.total_lost }}</strong><span>Lost reports</span></div>
+    <div class="s5-stat"><strong>{{ data.total_found }}</strong><span>Found reports</span></div>
+    <div class="s5-stat"><strong>{{ data.recovered }}</strong><span>Items recovered</span></div>
+    <div class="s5-stat"><strong>{{ data.recovery_rate }}%</strong><span>Recovery rate</span></div>
+  </div>
+
+  <div class="s5-two">
+    <div class="rc-card"><h3 style="margin:0">Most lost categories</h3>
+      {% set top = data.categories[0][1] if data.categories else 1 %}
+      <ul class="s5-bars">{% for name, n in data.categories %}<li><span>{{ name }}</span><div class="s5-bar"><span style="width: {{ (100 * n / top)|round|int }}%"></span></div><b>{{ n }}</b></li>{% else %}<li>No data for these filters.</li>{% endfor %}</ul></div>
+    <div class="rc-card"><h3 style="margin:0">Most common locations</h3>
+      {% set topp = data.places[0][1] if data.places else 1 %}
+      <ul class="s5-bars">{% for name, n in data.places %}<li><span>{{ name }}</span><div class="s5-bar"><span style="width: {{ (100 * n / topp)|round|int }}%"></span></div><b>{{ n }}</b></li>{% else %}<li>No data for these filters.</li>{% endfor %}</ul></div>
+  </div>
+
+  <div class="rc-card">
+    <h3 style="margin-top:0">Lost-item hotspots</h3>
+    <p class="rc-sub">Brighter areas are where more items were lost.{% if data.unplotted %} {{ data.unplotted }} report(s) have no map position yet.{% endif %}</p>
+    <div id="heatMap" class="s5-map short" data-lat="{{ centre[0] }}" data-lng="{{ centre[1] }}" data-tiles="{{ tiles }}" data-points='{{ data.heat|tojson }}'></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/map_common.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}
