@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Map{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>Lost and found map</h1>
+  <p class="rc-sub">See where items were lost or found and where the verified recovery points are. Click a marker for details.</p>
+  <form id="mapFilters" class="rc-card s5-filters">
+    <div><label for="category">Category</label><select id="category" name="category"><option value="">All</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div><label for="date_from">From</label><input type="date" id="date_from" name="date_from"></div>
+    <div><label for="date_to">To</label><input type="date" id="date_to" name="date_to"></div>
+    <div class="s5-checks">
+      <label><input type="checkbox" name="show" value="lost" checked> Lost</label>
+      <label><input type="checkbox" name="show" value="found" checked> Found</label>
+      <label><input type="checkbox" name="show" value="points" checked> Recovery points</label>
+    </div>
+    <div><button type="button" class="rc-btn sm sec" id="mapLocate">{{ icon('crosshair', 15) }} Centre on me</button>
+         <button type="button" class="rc-btn sm sec" id="mapReset">Reset</button></div>
+  </form>
+  <div class="s5-legend">
+    <span><i style="background:#e8892b"></i>Lost item</span><span><i style="background:#0f6a79"></i>Found item</span><span><i style="background:#1d4ed8;border-radius:3px"></i>Recovery point</span>
+    <span id="mapCount" style="color:#4b6268"></span>
+  </div>
+  <div id="bigMap" class="s5-map" data-lat="{{ centre[0] }}" data-lng="{{ centre[1] }}" data-tiles="{{ tiles }}"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/map_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}
