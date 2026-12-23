@@ -44,6 +44,20 @@
           <div><button class="rc-btn sm" type="submit">Save changes</button></div>
         </form>
       </details>
+      <div class="s5-qr">
+        {% if item.qr_active %}
+          <img src="{{ url_for('qr.image', item_id=item.id) }}" alt="QR code for {{ item.name }}">
+          <small>Stick this on the item. It shows no personal details.</small>
+          <div class="s4-row">
+            <a class="rc-btn sm sec" href="{{ url_for('qr.image', item_id=item.id) }}" download>{{ icon('download', 14) }} Download</a>
+            <form method="post" action="{{ url_for('qr.generate', item_id=item.id) }}" onsubmit="return confirm('Make a new code? The old one will stop working.');"><button class="rc-btn sm sec">Regenerate</button></form>
+            <form method="post" action="{{ url_for('qr.deactivate', item_id=item.id) }}"><button class="rc-btn sm sec">Switch off</button></form>
+          </div>
+        {% else %}
+          <form method="post" action="{{ url_for('qr.generate', item_id=item.id) }}"><button class="rc-btn sm sec" type="submit">{{ icon('qr', 14) }} {{ 'Make a new QR code' if item.qr_token else 'Make a QR code' }}</button></form>
+          {% if item.qr_token %}<small>The previous code is switched off.</small>{% endif %}
+        {% endif %}
+      </div>
       <form method="post" action="{{ url_for('vault.delete', item_id=item.id) }}" onsubmit="return confirm('Remove this item from your vault?');">
         <button class="rc-btn sm sec" type="submit">{{ icon('trash', 14) }} Remove</button>
       </form>
