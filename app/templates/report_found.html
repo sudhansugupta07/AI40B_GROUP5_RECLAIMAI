@@ -2,6 +2,7 @@
 {% block title %}Report a Found Item{% endblock %}
 
 {% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +25,7 @@
             {% for c in categories %}<option value="{{ c }}" {{ 'selected' if form.category == c }}>{{ c }}</option>
             {% endfor %}
           </select>
+          <small class="ai-hint" id="aiHint"></small>
           <small class="error" data-error-for="category">{{ errors.category }}</small>
         </div>
         <div class="field">
@@ -70,6 +72,7 @@
         <small class="error" data-error-for="recovery">{{ errors.recovery }}</small>
       </div>
 
+      {% if form.qr %}<input type="hidden" name="qr" value="{{ form.qr }}"><p class="muted">Pre-filled from the QR code you scanned. Add where you found it.</p>{% endif %}
       <div class="actions">
         <button type="submit" class="btn primary" id="submitBtn">Submit found report</button>
       </div>
