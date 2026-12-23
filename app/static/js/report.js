@@ -35,4 +35,22 @@
       warn.hidden = !/sticker|scratch|engrav|serial|dent|torn|stain|initials|imei/i.test(desc.value);
     });
   }
+
+  /* AI category suggestion with its confidence; the user can always choose another category */
+  var hint = document.getElementById('aiHint'), cat = document.getElementById('category'), box = document.getElementById('description');
+  if (hint && cat && box) {
+    var touched = false, timer = null;
+    cat.addEventListener('change', function () { touched = true; });
+    box.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (box.value.trim().length < 4) { hint.textContent = ''; return; }
+        fetch('/api/classify?text=' + encodeURIComponent(box.value)).then(function (r) { return r.json(); }).then(function (s) {
+          if (s.confidence === 0) { hint.textContent = 'No category could be guessed. It will be saved as Other and checked by staff.'; return; }
+          hint.textContent = 'AI suggestion: ' + s.category + ' (' + s.confidence + '% sure)' + (s.needs_review ? '. Low confidence, please check.' : '');
+          if (!touched && !cat.value) cat.value = s.category;
+        });
+      }, 350);
+    });
+  }
 })();
