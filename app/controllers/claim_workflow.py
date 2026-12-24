@@ -1,5 +1,7 @@
 from app.controllers.claim_service import ClaimService
+from app.controllers.status_service import StatusService
 from app.controllers.trust_service import TrustService
+from app.database import Database
 from app.models.claim_model import ClaimModel
 
 
@@ -31,13 +33,20 @@ class ClaimWorkflow:
             ClaimModel.set_stage(claim_id, "Rejected", reviewer_id, reason=reason[:255])
             ClaimModel.update(claim_id, status="rejected")
             TrustService.record(claim["user_id"], "claim_rejected", ref)
+            StatusService.notify(claim["user_id"], f"{ref} was rejected", f"Reason: {reason[:200]}", "/claims")
             return True, f"{ref} rejected."
 
         if target == "Approved":
             ClaimModel.set_stage(claim_id, "Approved", reviewer_id, "Approved. Chat and handover unlocked")
             ClaimService.activate(claim_id)                      # opens the recovery case (chat + handover)
             TrustService.record(claim["user_id"], "claim_approved", ref)
+            StatusService.notify(claim["user_id"], f"{ref} was approved", "The secure chat and handover are now open.", "/recovery")
+            found = Database.fetch_one("SELECT user_id FROM found_reports WHERE id = %s", (claim["found_report_id"],))
+            if found:
+                StatusService.notify(found["user_id"], "An owner was approved for the item you found",
+                                     "Use the secure chat to arrange the handover.", "/recovery")
             return True, f"{ref} approved. Chat and handover are now open."
 
         ClaimModel.set_stage(claim_id, target, reviewer_id)
+        StatusService.notify(claim["user_id"], f"{ref} is now {target}", "A reviewer moved your claim to the next stage.", "/claims")
         return True, f"{ref} moved to {target}."
