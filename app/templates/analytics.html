@@ -29,10 +29,10 @@
   <div class="s5-two">
     <div class="rc-card"><h3 style="margin:0">Most lost categories</h3>
       {% set top = data.categories[0][1] if data.categories else 1 %}
-      <ul class="s5-bars">{% for name, n in data.categories %}<li><span>{{ name }}</span><div class="s5-bar"><span style="width: {{ (100 * n / top)|round|int }}%"></span></div><b>{{ n }}</b></li>{% else %}<li>No data for these filters.</li>{% endfor %}</ul></div>
+      <ul class="s5-bars">{% for name, n in data.categories %}<li><span>{{ name }}</span><div class="s5-bar"><progress max="{{ top }}" value="{{ n }}" aria-label="{{ name }}"></progress></div><b>{{ n }}</b></li>{% else %}<li>No data for these filters.</li>{% endfor %}</ul></div>
     <div class="rc-card"><h3 style="margin:0">Most common locations</h3>
       {% set topp = data.places[0][1] if data.places else 1 %}
-      <ul class="s5-bars">{% for name, n in data.places %}<li><span>{{ name }}</span><div class="s5-bar"><span style="width: {{ (100 * n / topp)|round|int }}%"></span></div><b>{{ n }}</b></li>{% else %}<li>No data for these filters.</li>{% endfor %}</ul></div>
+      <ul class="s5-bars">{% for name, n in data.places %}<li><span>{{ name }}</span><div class="s5-bar"><progress max="{{ topp }}" value="{{ n }}" aria-label="{{ name }}"></progress></div><b>{{ n }}</b></li>{% else %}<li>No data for these filters.</li>{% endfor %}</ul></div>
   </div>
 
   <div class="rc-card">
