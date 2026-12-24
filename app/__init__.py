@@ -13,7 +13,8 @@ from app.routes.upload_routes import UploadRoutes
 from app.routes.classification_routes import ClassificationRoutes
 from app.routes.new_features import NewFeatures                    # NEW (week 1-2 features)
 
-PUBLIC_ENDPOINTS = {"auth.home", "auth.login", "auth.register", "static"}
+PUBLIC_ENDPOINTS = {"auth.home", "auth.login", "auth.register", "auth.forgot_password", "auth.reset_password", "qr.scan", "static"}
+UNVERIFIED_ALLOWED = {"auth.verify_email", "auth.resend_code", "auth.logout", "static"}
 
 
 def create_app():
@@ -36,6 +37,8 @@ def create_app():
             flash("Your account is suspended. Contact an administrator.", "error")
             return redirect(url_for("auth.login"))
         session["role"], session["name"] = user["role"], user["name"]       # role changes apply immediately
+        if not user["email_verified"] and request.endpoint not in UNVERIFIED_ALLOWED:
+            return redirect(url_for("auth.verify_email"))                  # the emailed code comes first
         return None
 
     app.register_blueprint(AuthRoutes().register())
