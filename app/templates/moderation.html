@@ -16,6 +16,7 @@
   <div class="mod-tabs">
     <a class="rc-btn sm {{ '' if tab=='reports' else 'sec' }}" href="?tab=reports">Reports</a>
     <a class="rc-btn sm {{ '' if tab=='accounts' else 'sec' }}" href="?tab=accounts">Accounts</a>
+    <a class="rc-btn sm {{ '' if tab=='chats' else 'sec' }}" href="?tab=chats">Reported chats</a>
     <a class="rc-btn sm {{ '' if tab=='log' else 'sec' }}" href="?tab=log">Audit log</a>
   </div>
 
@@ -25,7 +26,7 @@
     <div class="rc-table-wrap"><table class="rc-table">
       <tr><th>ID</th><th>Type</th><th>Description</th><th>Reporter</th><th>Status</th><th>Actions</th></tr>
       {% for r in reports %}<tr class="{{ 'mod-removed' if r.removed }}">
-        <td>{{ r.id }}</td><td>{{ r.type }}</td><td>{{ r.description }}</td><td>{{ all_users[r.user_id].name }}</td>
+        <td>{{ r.id }}</td><td>{{ r.type }}</td><td>{{ r.description }}{% if r.needs_review %} <span class="rc-badge amber">Category needs review</span>{% endif %}</td><td>{{ all_users[r.user_id].name }}</td>
         <td>{% if r.removed %}<span class="rc-badge red">Removed</span>{% elif r.flagged %}<span class="rc-badge amber">Flagged</span>{% else %}<span class="rc-badge green">OK</span>{% endif %}</td>
         <td>
           {% for act, label, cls in [('unflag' if r.flagged else 'flag', 'Unflag' if r.flagged else 'Flag', 'sec'), ('restore' if r.removed else 'remove', 'Restore' if r.removed else 'Remove', 'danger')] %}
@@ -42,6 +43,15 @@
       <td><span class="rc-badge {{ 'red' if u.status=='suspended' else 'green' }}">{{ u.status }}</span></td>
       <td>{% if u.role != 'admin' %}<form method="post" action="{{ url_for('moderation.account_action', user_id=u.id, action='reactivate' if u.status=='suspended' else 'suspend') }}">
         <button class="rc-btn sm {{ 'ok' if u.status=='suspended' else 'danger' }}">{{ 'Reactivate' if u.status=='suspended' else 'Suspend' }}</button></form>{% endif %}</td></tr>{% endfor %}
+  </table></div></div>
+  {% elif tab == 'chats' %}
+  <div class="rc-card"><div class="rc-table-wrap"><table class="rc-table">
+    <tr><th>When</th><th>Case</th><th>Reported by</th><th>Reason</th><th>Status</th><th>Action</th></tr>
+    {% for c in chat_reports %}<tr><td>{{ c.created_at.strftime('%d %b %Y, %H:%M') }}</td><td>#{{ c.case_id }}</td><td>{{ c.reporter }}</td><td>{{ c.reason }}</td>
+      <td><span class="rc-badge {{ 'green' if c.status == 'reviewed' else 'amber' }}">{{ c.status|capitalize }}</span></td>
+      <td><a class="rc-btn sm sec" href="{{ url_for('recovery.index', case_id=c.case_id) }}">Open chat</a>
+        {% if c.status == 'open' %}<form method="post" class="rc-inline" action="{{ url_for('moderation.review_chat', report_id=c.id) }}"><button class="rc-btn sm ok">Mark reviewed</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="rc-empty">No chats have been reported.</td></tr>{% endfor %}
   </table></div></div>
   {% else %}
   <div class="rc-card"><div class="rc-table-wrap"><table class="rc-table">
