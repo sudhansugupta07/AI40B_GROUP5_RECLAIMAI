@@ -9,16 +9,24 @@ class ReportModel:
 
     UNION_SQL = (
         "SELECT CONCAT('LR-', id) AS id, id AS raw_id, 'lost' AS type, user_id, category, description, location, "
-        "lost_at AS happened_at, status, flagged, removed, created_at FROM lost_reports WHERE status <> 'draft' "
+        "lost_at AS happened_at, status, flagged, removed, created_at, lat, lng, colour, brand, category_confidence, needs_review "
+        "FROM lost_reports WHERE status <> 'draft' "
         "UNION ALL "
         "SELECT CONCAT('FR-', id), id, 'found', user_id, category, description, location, "
-        "found_at, status, flagged, removed, created_at FROM found_reports")
+        "found_at, status, flagged, removed, created_at, lat, lng, colour, brand, category_confidence, needs_review "
+        "FROM found_reports")
 
     @classmethod
     def all_reports(cls, exclude_removed=False, open_only=False):
         rows = Database.fetch_all(f"SELECT * FROM ({cls.UNION_SQL}) r ORDER BY created_at DESC, raw_id DESC")
+        from app.models.report_image_model import ReportImageModel
+        images = {"lost": ReportImageModel.first_image_map("lost"), "found": ReportImageModel.first_image_map("found")}
         reports = []
         for row in rows:
+            row["image"] = images[row["type"]].get(row["raw_id"])
+            row["lat"] = float(row["lat"]) if row["lat"] is not None else None
+            row["lng"] = float(row["lng"]) if row["lng"] is not None else None
+            row["needs_review"] = bool(row["needs_review"])
             row["when"] = row["happened_at"].strftime(TIME_FORMAT)
             row["flagged"], row["removed"] = bool(row["flagged"]), bool(row["removed"])
             if exclude_removed and row["removed"]:
