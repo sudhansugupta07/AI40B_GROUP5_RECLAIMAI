@@ -1,6 +1,13 @@
 import secrets
 from datetime import datetime
-from flask import render_template, request, redirect, url_for, flash, session
+from flask import render_template, request, redirect, url_for, flash, session, jsonify, abort
+from app.controllers.alert_service import AlertService
+from app.controllers.classifier_service import CategoryClassifier
+from app.controllers.report_helpers import ReportHelpers
+from app.controllers.roles_controller import AccessControl
+from app.models.found_report_model import FoundReportModel
+from app.models.recovery_point_model import RecoveryPointModel
+from app.models.report_image_model import ReportImageModel
 
 
 class ClassificationController:
@@ -17,6 +24,10 @@ class ClassificationController:
         "recovery_point": "Dropped at a recovery point",
     }
 
+    # this page's category names -> the categories used everywhere else
+    CATEGORY_MAP = {"Bag or backpack": "Bag / Backpack", "Phone or electronics": "Electronics", "Wallet or cards": "Wallet / Cards",
+                    "Keys": "Keys", "Clothing": "Clothing", "Documents or ID": "Documents", "Jewellery or watch": "Other",
+                    "Books or stationery": "Other", "Other": "Other"}
     # ---------- helpers ----------
 
     def _new_reference(self):
@@ -87,36 +98,35 @@ class ClassificationController:
             flash("Please fix the highlighted fields.", "error")
             return self._render_form(form, errors)
 
-        reference = self._new_reference()
-        report = {
-            "reference": reference,
-            "category": form["category"],
-            "description": form["description"],
-            "location": form["location"],
-            "found_at": found_at.strftime("%d %b %Y, %I:%M %p"),
-            "custody": self.CUSTODY[form["custody"]],
-            "recovery_point": form["recovery_point"] if form["custody"] == "recovery_point" else "",
-            "submitted_at": datetime.now().strftime("%d %b %Y, %I:%M %p"),
-        }
+        point = None
+        if form["custody"] == "recovery_point":
+            point = next((p for p in RecoveryPointModel.verified_points() if form["recovery_point"].lower() in p["name"].lower()), None)
+        category = self.CATEGORY_MAP[form["category"]]
+        report_id = FoundReportModel.create(
+            user_id=AccessControl().current_user_id(), category=category, found_at=found_at, location=form["location"],
+            description=form["description"], custody="dropped" if point else "held",
+            recovery_point_id=point["id"] if point else None)
 
-        # TODO (Sunday): save the report to the database and add it to the real matching queue
-        reports = session.get("found_reports", [])
-        reports.append(report)
-        session["found_reports"] = reports
+        images = session.get("report_images", [])           # photos added on the Upload page are attached now
+        ReportImageModel.add_many("found", report_id, [img["file"] for img in images])
+        session["report_images"] = []
 
-        queue = session.get("match_queue", [])
-        queue.append({"reference": reference, "status": "queued"})
-        session["match_queue"] = queue
-
-        return redirect(url_for("classification.confirmation", reference=reference))
+        ReportHelpers.enrich("found", report_id, form["location"], form["description"], category)
+        AlertService().for_found(report_id)                  # the report joins the real matching queue
+        return redirect(url_for("classification.confirmation", reference=f"FR-{report_id}"))
 
     def confirmation(self, reference):
-        report = next(
-            (r for r in session.get("found_reports", []) if r["reference"] == reference),
-            None,
-        )
-        if not report:
+        row = FoundReportModel.with_point(int(reference[3:])) if reference[:3] == "FR-" and reference[3:].isdigit() else None
+        access = AccessControl()
+        if not row or (row["user_id"] != access.current_user_id() and access.current_role() not in ("staff", "admin")):
             flash("That report was not found. Submit a found report first.", "error")
             return redirect(url_for("classification.index"))
-
+        report = {"reference": reference, "category": row["category"], "description": row["description"],
+                  "location": row["location"], "found_at": row["found_at"].strftime("%d %b %Y, %I:%M %p"),
+                  "custody": self.CUSTODY["recovery_point" if row["custody"] == "dropped" else "personal"],
+                  "recovery_point": row["point_name"] or "", "submitted_at": row["created_at"].strftime("%d %b %Y, %I:%M %p")}
         return render_template("classification_confirmation.html", report=report)
+
+    def suggest_api(self):
+        """Story 6: the AI suggestion (with its confidence) shown while the user types a description."""
+        return jsonify(CategoryClassifier.suggest(request.args.get("text", "")))
