@@ -1,7 +1,9 @@
 from datetime import datetime
 from flask import render_template, request, redirect, url_for, abort, flash
 from app.controllers.roles_controller import AccessControl
+from app.controllers.status_service import StatusService
 from app.controllers.trust_service import TrustService
+from app.database import Database
 from app.models.audit_log_model import AuditLogModel
 from app.models.handover_model import HandoverModel
 from app.models.recovery_case_model import RecoveryCaseModel
@@ -73,6 +75,10 @@ class RecoveryPointsController:
         claim_id = int(claim_ref.split("-")[1])
         HandoverModel.create(claim_id=claim_id, recovery_point_id=point["id"], scheduled_for=when, booked_by=user_id)
         HandoverModel.sync_case(claim_id, point["id"], when)
+        for person in {c["user_id"] for c in Database.fetch_all(
+                "SELECT cl.user_id FROM ownership_claims cl WHERE cl.id = %s UNION SELECT f.user_id FROM ownership_claims cl "
+                "JOIN found_reports f ON f.id = cl.found_report_id WHERE cl.id = %s", (claim_id, claim_id))} - {user_id}:
+            StatusService.notify(person, "A handover was booked", f"{when.strftime('%a %d %b, %H:%M')} at {point['name']}.", "/recovery-points")
         return self._back("Handover scheduled.")
 
     def confirm_handover(self, handover_id):
@@ -85,5 +91,8 @@ class RecoveryPointsController:
             RecoveryCaseModel.mark_handed_over(case["id"])
             RecoveryCaseModel.add_message(case["id"], "Staff confirmed the handover. Case closed.")
             TrustService.award_recovery(case["id"])
+            detail = RecoveryCaseModel.detail(case["id"])
+            for person in {detail["claimant_id"], detail["finder_id"]}:
+                StatusService.notify(person, "Item handed over", "Staff confirmed the handover. The case is closed. Thank you.", "/status")
         AuditLogModel.log(self.access.current_user_id(), "Handover confirmed", f"#{handover_id} CL-{handover['claim_id']}")
         return self._back("Handover confirmed as completed.")
