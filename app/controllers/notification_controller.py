@@ -2,6 +2,7 @@ from flask import render_template, request, redirect, url_for, flash
 from app.controllers.roles_controller import AccessControl
 from app.models.alert_model import AlertSettingsModel, MatchAlertModel
 from app.models.report_model import TIME_FORMAT
+from app.models.support_models import StatusUpdateModel
 
 
 class NotificationController:
@@ -27,19 +28,30 @@ class NotificationController:
                  "text": f"LR-{r['lost_report_id']} may match FR-{r['found_report_id']} ({r['score']}% similar)."}
                 for r in rows]
 
+    def _updates(self):
+        return [{"id": u["id"], "title": u["title"], "text": u["body"], "link": u["link"], "read": bool(u["is_read"]),
+                 "created": u["created_at"].strftime(TIME_FORMAT)} for u in StatusUpdateModel.for_user(self.access.current_user_id())]
+
     def unread_count(self):
-        """Used by base.html to show the number next to 'Alerts'."""
-        return MatchAlertModel.unread_count(self.access.current_user_id(), self._settings()["threshold"])
+        """Used by base.html to show the number next to 'Alerts' (match alerts + status updates)."""
+        user_id = self.access.current_user_id()
+        return MatchAlertModel.unread_count(user_id, self._settings()["threshold"]) + StatusUpdateModel.unread_count(user_id)
 
     # ---------- actions ----------
 
     def index(self):
         show = request.args.get("show", "all")
         items = self._items()
+        updates = self._updates()
         if show == "unread":
             items = [n for n in items if not n["read"]]
-        return render_template("notification.html", items=items, settings=self._settings(),
+            updates = [n for n in updates if not n["read"]]
+        return render_template("notification.html", items=items, updates=updates, settings=self._settings(),
                                show=show, thresholds=self.THRESHOLDS)
+
+    def mark_update_read(self, uid):
+        StatusUpdateModel.mark_read(self.access.current_user_id(), uid)
+        return redirect(url_for("notifications.index"))
 
     def mark_read(self, nid):
         MatchAlertModel.mark_read(self.access.current_user_id(), nid)
@@ -47,6 +59,7 @@ class NotificationController:
 
     def mark_all(self):
         MatchAlertModel.mark_all(self.access.current_user_id(), self._settings()["threshold"])
+        StatusUpdateModel.mark_all(self.access.current_user_id())
         return redirect(url_for("notifications.index"))
 
     def save_settings(self):

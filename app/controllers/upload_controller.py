@@ -3,6 +3,8 @@ import uuid
 from flask import render_template, request, redirect, url_for, flash, session, current_app
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.utils import secure_filename
+from app.database import Database
+from app.models.report_image_model import ReportImageModel
 
 
 class UploadController:
@@ -65,10 +67,16 @@ class UploadController:
     # ---------- actions ----------
 
     def index(self):
+        user_id = session.get("user_id")
+        mine = [{"ref": f"LR-{r['id']}", "label": f"LR-{r['id']} lost: {r['description'][:40]}"} for r in Database.fetch_all(
+                    "SELECT id, description FROM lost_reports WHERE user_id = %s AND status <> 'draft' AND removed = 0 ORDER BY id DESC", (user_id,))] + \
+               [{"ref": f"FR-{r['id']}", "label": f"FR-{r['id']} found: {r['description'][:40]}"} for r in Database.fetch_all(
+                    "SELECT id, description FROM found_reports WHERE user_id = %s AND removed = 0 ORDER BY id DESC", (user_id,))]
         return render_template(
             "upload.html",
             images=session.get("report_images", []),
             max_images=self._max_images(),
+            my_reports=mine,
         )
 
     def upload(self):
@@ -141,8 +149,15 @@ class UploadController:
             flash("Please upload at least one image before completing your report.", "error")
             return redirect(url_for("upload.index"))
 
-        # TODO (Sunday): save these image records against the report in the database
+        ref = request.form.get("report", "")
+        kind = {"LR": ("lost", "lost_reports"), "FR": ("found", "found_reports")}.get(ref[:2])
+        owned = kind and ref[3:].isdigit() and Database.fetch_one(
+            f"SELECT id FROM `{kind[1]}` WHERE id = %s AND user_id = %s", (int(ref[3:]), session.get("user_id")))
+        if not owned:
+            flash("Choose which of your reports these photos belong to.", "error")
+            return redirect(url_for("upload.index"))
+        ReportImageModel.add_many(kind[0], int(ref[3:]), [img["file"] for img in images])
         count = len(images)
         session["report_images"] = []
-        flash(f"Report complete with {count} image{'s' if count != 1 else ''}. Matching will use them.")
+        flash(f"{ref} now has {count} image{'s' if count != 1 else ''}. Matching will use them.")
         return redirect(url_for("auth.dashboard"))

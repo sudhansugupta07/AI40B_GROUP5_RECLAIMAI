@@ -5,7 +5,9 @@ from app.controllers.roles_controller import AccessControl
 from app.controllers.alert_service import AlertService
 from app.models.found_report_model import FoundReportModel
 from app.models.recovery_point_model import RecoveryPointModel
+from app.controllers.status_service import StatusService
 from app.models.report_image_model import ReportImageModel
+from app.models.vault_model import VaultModel
 
 
 class ReportFoundController:
@@ -18,12 +20,23 @@ class ReportFoundController:
                                warn_marks=warn, categories=ReportHelpers.CATEGORIES,
                                points=RecoveryPointModel.all_points()), status
 
+    def _qr_item(self):
+        """A finder who scanned a QR code gets the form pre-filled from the item (never its private details)."""
+        token = request.values.get("qr", "")
+        return VaultModel.by_token(token) if token else None
+
     def index(self):
+        item = self._qr_item()
+        if item:
+            form = {"custody": "held", "category": item["category"], "qr": request.args.get("qr"),
+                    "description": item["name"] + (f". {item['description']}" if item["description"] else "")}
+            return self._render(form)
         return self._render()
 
     def submit(self):
         form = {key: request.form.get(key, "").strip()
-                for key in ("category", "datetime", "location", "description", "custody", "recovery")}
+                for key in ("category", "datetime", "location", "description", "custody", "recovery", "qr")}
+        item = self._qr_item()
         found_at = ReportHelpers.parse_datetime(form["datetime"])
         custody = form["custody"] if form["custody"] in ("held", "dropped") else "held"
         form["custody"] = custody
@@ -58,9 +71,15 @@ class ReportFoundController:
             description=form["description"],
             custody=custody,
             recovery_point_id=point["id"] if point else None,
+            vault_item_id=item["id"] if item else None,
         )
         ReportImageModel.add_many("found", report_id, ReportHelpers.save_images(request.files.getlist("photos")))
 
+        ReportHelpers.enrich("found", report_id, form["location"], form["description"], form["category"])
+        if item:                                                # tell the owner that their registered item was found
+            StatusService.notify(item["user_id"], f"Your registered item was reported found",
+                                 f"Someone scanned the QR code of '{item['name']}' and reported it as found (FR-{report_id}).",
+                                 url_for("matching.index"))
         AlertService().for_found(report_id)                    # alert owners of matching lost reports
         flash(f"Found report FR-{report_id} submitted. Thank you for helping.")
         return redirect(url_for("auth.dashboard"))

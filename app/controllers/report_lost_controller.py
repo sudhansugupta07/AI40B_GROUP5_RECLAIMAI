@@ -63,6 +63,7 @@ class ReportLostController:
         written = next((w for w in form["description"].lower().replace(",", " ").split() if w in known), "")
         LostAttributeModel.save_many(report_id, {"unique_marks": form["marks"], "colour": written,
                                                  "brand": extracted["brand"], "model": extracted["model"]})
+        ReportHelpers.enrich("lost", report_id, form["location"], form["description"], form["category"] or "Other")
         if not is_draft:
             AlertService().for_lost(report_id)                 # alert the owner of any matching found item
 

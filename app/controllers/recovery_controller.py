@@ -1,7 +1,10 @@
+import re
 from datetime import datetime, timedelta
 from flask import render_template, request, redirect, url_for, flash, abort
 from app.controllers.roles_controller import AccessControl
+from app.controllers.status_service import StatusService
 from app.controllers.trust_service import TrustService
+from app.models.support_models import ChatReportModel
 from app.models.user_model import UserModel
 from app.models.recovery_case_model import RecoveryCaseModel
 
@@ -15,6 +18,7 @@ class RecoveryController:
         3: "Handover slot booked. Staff will confirm the handover in person.",
         4: "Item handed over. Case closed.",
     }
+    CONTACT_PATTERN = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\+?\d[\d\s().-]{6,}\d")
     SLOT_TIMES = [f"{h:02d}:00" for h in range(9, 17)]       # 9 AM - 4 PM, last slot ends at 5 PM
     SLOT_DAYS = 5
     SLOT_FMT = "%Y-%m-%d %H:%M"
@@ -75,8 +79,11 @@ class RecoveryController:
     def send_message(self, case_id):
         case = self._load_case(case_id)
         body = request.form.get("message", "").strip()[:300]
-        if body:
-            RecoveryCaseModel.add_message(case["id"], body, self.access.current_user_id())
+        cleaned = self.CONTACT_PATTERN.sub("[hidden]", body)          # phone numbers and emails never appear in the chat
+        if cleaned != body:
+            flash("For your safety, phone numbers and email addresses are hidden. Arrange the handover through staff.", "error")
+        if cleaned:
+            RecoveryCaseModel.add_message(case["id"], cleaned, self.access.current_user_id())
         return redirect(url_for("recovery.index", case_id=case["id"]) + "#chat-title")
 
     def book(self, case_id):
@@ -100,9 +107,21 @@ class RecoveryController:
             return redirect(url_for("recovery.index", case_id=case_id))
 
         RecoveryCaseModel.book_slot(case["id"], slot)
+        StatusService.notify(case["finder_id"], "A handover was booked", f"{slot.strftime('%a %d %b, %H:%M')} at {case['point_name']}.", "/recovery")
         RecoveryCaseModel.add_message(case["id"], f"Handover booked for {slot.strftime('%a %d %b, %H:%M')} at {case['point_name']}.")
         flash("Handover slot booked.")
         return redirect(url_for("recovery.index", case_id=case_id))
+
+    def report_chat(self, case_id):
+        """Either person can report the thread for abuse or suspicious behaviour; staff review it under Admin > Chats."""
+        case = self._load_case(case_id)
+        reason = request.form.get("reason", "").strip()[:255]
+        if len(reason) < 5:
+            flash("Please say briefly what is wrong (at least 5 characters).", "error")
+        else:
+            ChatReportModel.create(case_id=case["id"], reporter_id=self.access.current_user_id(), reason=reason)
+            flash("Thank you. A staff member will review this chat.")
+        return redirect(url_for("recovery.index", case_id=case["id"]))
 
     def confirm_handover(self, case_id):
         case = self._load_case(case_id)
@@ -112,5 +131,7 @@ class RecoveryController:
             RecoveryCaseModel.mark_handed_over(case["id"])
             RecoveryCaseModel.add_message(case["id"], "Staff confirmed the handover. Case closed.")
             TrustService.award_recovery(case["id"])
+            for person in {case["claimant_id"], case["finder_id"]}:
+                StatusService.notify(person, "Item handed over", "Staff confirmed the handover. The case is closed. Thank you.", "/status")
             flash("Handover confirmed.")
         return redirect(url_for("recovery.index", case_id=case_id))
