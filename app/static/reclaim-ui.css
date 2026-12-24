@@ -1,0 +1,47 @@
+:root{--ink:#083f49;--teal:#0f6b78;--amber:#f29b38;--mist:#eaf5f5;--line:#d3e4e6}
+body{background:radial-gradient(circle at 90% 0,#fde9d0 0,transparent 32rem),var(--mist);background-attachment:fixed}
+
+/* cards */
+.rc-card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px rgba(8,63,73,.07)}
+
+/* dashboard */
+.rc-tile{--c:#0f6b78;position:relative;overflow:hidden;border-top:5px solid var(--c)!important;transition:transform .18s,box-shadow .18s}
+.rc-tile:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(8,63,73,.15)}
+.rc-tile svg{color:var(--c)!important}
+.rc-tile :has(>svg){background:color-mix(in srgb,var(--c) 14%,#fff)!important}
+.rc-tile:nth-child(6n+2){--c:#d9730d}
+.rc-tile:nth-child(6n+3){--c:#6d4bc3}
+.rc-tile:nth-child(6n+4){--c:#c2416b}
+.rc-tile:nth-child(6n+5){--c:#2f7d4a}
+.rc-tile:nth-child(6n){--c:#2563b8}
+/* the two main actions stand out */
+.rc-tile:nth-child(-n+2){background:linear-gradient(135deg,var(--c),var(--ink))}
+.rc-tile:nth-child(-n+2) :is(h3,p){color:#fff!important}
+
+/* forms */
+.rc-field{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;max-width:420px;font-weight:600;color:var(--ink)}
+.rc-card :is(input:not([type=radio],[type=checkbox],[type=hidden]),select,textarea){box-sizing:border-box;width:100%;padding:13px 16px;font:inherit;font-weight:400;border:1.5px solid var(--line);border-radius:12px;background:#f8fcfc}
+.rc-card :is(input,select,textarea):focus{outline:3px solid #f29b3855;border-color:var(--amber);background:#fff}
+.rc-card button[type=submit],.rc-card input[type=submit]{width:auto;padding:12px 22px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--teal),var(--ink));border:0;border-radius:12px;cursor:pointer}
+
+/* category chips */
+.rc-chips,.rc-avatars{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.rc-chips button{padding:10px 16px;border:1.5px solid var(--line);border-radius:99px;background:#fff;font:inherit;cursor:pointer}
+.rc-chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* avatars */
+.rc-picker{padding:24px;margin:0 0 20px}
+.rc-avatars button{width:64px;height:64px;padding:0;border:3px solid transparent;border-radius:50%;background:none;cursor:pointer}
+.rc-avatars button[aria-pressed=true]{border-color:var(--amber);transform:scale(1.1)}
+.rc-avatars img,.rc-pfp img{width:100%;height:100%;border-radius:50%;display:block}
+.rc-pfp{padding:0!important;overflow:hidden}
+
+/* full-screen login */
+.rc-full{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;overflow:auto}
+.rc-toast{position:fixed;z-index:1000;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:14px 24px;border:1px solid #b7dcc6;border-radius:12px;background:#e4f4ec;color:#155c34;font:600 16px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+
+body.rc-auth{margin:0!important;padding:0!important;min-height:100vh;background:#f3f7f8!important}
+
+/* keep the two main cards filled on hover */
+.rc-tile:nth-child(-n+2),.rc-tile:nth-child(-n+2):hover{background:linear-gradient(135deg,var(--c),var(--ink))!important}
+.rc-link{display:block;margin:8px 0;padding:0;border:0;background:none;color:#0f6b78;font:inherit;text-decoration:underline;cursor:pointer}
