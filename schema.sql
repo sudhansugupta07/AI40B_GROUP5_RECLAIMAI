@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
     failed_verifications INT NOT NULL DEFAULT 0,
     status ENUM('active','suspended') NOT NULL DEFAULT 'active',
     trust_score INT NOT NULL DEFAULT 50,
+    email_verified TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -36,6 +37,12 @@ CREATE TABLE IF NOT EXISTS lost_reports (
     status ENUM('draft','open','claimed','recovered') NOT NULL DEFAULT 'open',
     flagged TINYINT(1) NOT NULL DEFAULT 0,
     removed TINYINT(1) NOT NULL DEFAULT 0,
+    lat DECIMAL(9,6) NULL,
+    lng DECIMAL(9,6) NULL,
+    colour VARCHAR(40) NULL,
+    brand VARCHAR(60) NULL,
+    category_confidence INT NULL,
+    needs_review TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -48,10 +55,17 @@ CREATE TABLE IF NOT EXISTS found_reports (
     location VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
     custody ENUM('held','dropped') NOT NULL DEFAULT 'held',
+    vault_item_id INT NULL,
     recovery_point_id INT NULL,
     status ENUM('open','claimed','recovered') NOT NULL DEFAULT 'open',
     flagged TINYINT(1) NOT NULL DEFAULT 0,
     removed TINYINT(1) NOT NULL DEFAULT 0,
+    lat DECIMAL(9,6) NULL,
+    lng DECIMAL(9,6) NULL,
+    colour VARCHAR(40) NULL,
+    brand VARCHAR(60) NULL,
+    category_confidence INT NULL,
+    needs_review TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (recovery_point_id) REFERENCES recovery_points(id) ON DELETE SET NULL
@@ -238,6 +252,8 @@ CREATE TABLE IF NOT EXISTS match_results (
     description_score INT NOT NULL,
     location_score INT NOT NULL,
     time_score INT NOT NULL,
+    image_score INT NULL,
+    semantic_score INT NULL,
     distance_km DECIMAL(8,2) NULL,
     gap_hours DECIMAL(8,1) NOT NULL DEFAULT 0,
     computed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -281,6 +297,86 @@ CREATE TABLE IF NOT EXISTS vault_items (
     identifying_details VARCHAR(255) NULL,
     usual_location VARCHAR(255) NULL,
     photo VARCHAR(255) NULL,
+    qr_token VARCHAR(40) NULL UNIQUE,
+    qr_active TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ================= Sprint 5 + final completion =================
+
+-- Email / OTP verification and password reset (codes are stored hashed, never in plain text)
+CREATE TABLE IF NOT EXISTS otp_codes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    purpose ENUM('verify','reset') NOT NULL,
+    code_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    used TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_otp (user_id, purpose),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Development mailbox: every email the site sends is also kept here
+CREATE TABLE IF NOT EXISTS email_outbox (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    to_email VARCHAR(150) NOT NULL,
+    subject VARCHAR(200) NOT NULL,
+    body TEXT NOT NULL,
+    sent TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Free API cache: OpenStreetMap Nominatim answers (so every place is looked up only once)
+CREATE TABLE IF NOT EXISTS geocode_cache (
+    query VARCHAR(255) PRIMARY KEY,
+    lat DECIMAL(9,6) NULL,
+    lng DECIMAL(9,6) NULL,
+    found TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Free API cache: Datamuse "means like" words used for meaning-based description matching
+CREATE TABLE IF NOT EXISTS synonym_cache (
+    word VARCHAR(60) PRIMARY KEY,
+    synonyms VARCHAR(500) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 24: automatic notifications when a status changes (claim stage, handover, QR scan...)
+CREATE TABLE IF NOT EXISTS status_updates (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    body VARCHAR(300) NOT NULL,
+    link VARCHAR(200) NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_user (user_id, is_read),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Story 23: a participant reports a chat thread for abuse; staff review it
+CREATE TABLE IF NOT EXISTS chat_reports (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    case_id INT NOT NULL,
+    reporter_id INT NULL,
+    reason VARCHAR(255) NOT NULL,
+    status ENUM('open','reviewed') NOT NULL DEFAULT 'open',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (case_id) REFERENCES recovery_cases(id) ON DELETE CASCADE,
+    FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- "Not a match": a user hides a suggested match
+CREATE TABLE IF NOT EXISTS match_dismissals (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    lost_report_id INT NOT NULL,
+    found_report_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_dismiss (user_id, lost_report_id, found_report_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

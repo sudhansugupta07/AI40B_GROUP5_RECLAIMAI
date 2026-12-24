@@ -26,6 +26,8 @@ if __name__ == "__main__":
         with app.app_context():
             AlertService().regenerate_all()
             TrustService.backfill()             # trust scores for activity from before they existed
+            from app.controllers.report_helpers import ReportHelpers
+            ReportHelpers.backfill_offline()    # map positions, colours, brands and AI category confidence for older reports
     except Exception as error:              # alerts are rebuilt automatically when new reports arrive
         print("Note: match alerts not generated:", error)
 
