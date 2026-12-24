@@ -1,0 +1,56 @@
+{% from "_icons.html" import icon %}
+{% extends "base.html" %}
+{% block title %}ReclaimAI - Forgot password{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css') }}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- LEFT SECTION -->
+    <div class="left">
+
+        <div class="logo">
+            <div class="check">{{ icon('check', 34, 3) }}</div>
+        </div>
+
+        <h1>Reclaim<span>AI</span></h1>
+
+        <p>
+            Connecting what is lost with<br>
+            those who find it — intelligently.
+        </p>
+
+    </div>
+
+
+    <!-- RIGHT SECTION -->
+    <div class="right">
+
+        <div class="login-box">
+
+            <h2 style="margin:0 0 6px">Forgot your password?</h2>
+            <p style="margin:0 0 16px;color:#4b6268;font-size:.9rem">Enter your account email. We will send you a code to choose a new password.</p>
+            {% if error %}<div role="alert" style="background:#fdecea;color:#b3261e;border:1px solid #f5c2be;padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:14px;">{{ error }}</div>{% endif %}
+            <form method="POST">
+                <div class="input-group"><label>Email</label>
+                    <input type="email" name="email" placeholder="student@college.edu.np" required></div>
+                <button type="submit" class="login-btn">Send code</button>
+            </form>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                <a href="{{ url_for('auth.login') }}">Back to login</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
