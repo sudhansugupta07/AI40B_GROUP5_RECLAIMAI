@@ -15,6 +15,7 @@ class NotificationRoutes:
 
         self.bp.route("/notifications")(login_required(self.controller.index))
         self.bp.route("/notifications/<int:nid>/read", methods=["POST"])(login_required(self.controller.mark_read))
+        self.bp.route("/notifications/updates/<int:uid>/read", methods=["POST"], endpoint="mark_update_read")(login_required(self.controller.mark_update_read))
         self.bp.route("/notifications/read-all", methods=["POST"])(login_required(self.controller.mark_all))
         self.bp.route("/notifications/settings", methods=["POST"])(login_required(self.controller.save_settings))
 

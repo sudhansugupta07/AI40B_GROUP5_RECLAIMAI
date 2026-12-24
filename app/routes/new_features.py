@@ -8,6 +8,10 @@ from app.routes.verification_routes import VerificationRoutes
 from app.routes.claims_routes import ClaimsRoutes
 from app.routes.trust_routes import TrustRoutes
 from app.routes.vault_routes import VaultRoutes
+from app.routes.map_routes import MapRoutes
+from app.routes.analytics_routes import AnalyticsRoutes
+from app.routes.status_routes import StatusRoutes
+from app.routes.qr_routes import QrRoutes
 from app.controllers.roles_controller import RolesController, AccessControl
 from app.controllers.notification_controller import NotificationController
 
@@ -38,6 +42,7 @@ class NewFeatures:
             _optional_routes("photo_compare_routes", "PhotoCompareRoutes", "photo_compare"),
             NotificationRoutes(), VerificationRoutes(),
             ClaimsRoutes(), VaultRoutes(), TrustRoutes(),                                    # Sprint 4
+            MapRoutes(), AnalyticsRoutes(), StatusRoutes(), QrRoutes(),                      # Sprint 5
         ]
         self.roles_controller = RolesController()
         self.notifications = NotificationController()
