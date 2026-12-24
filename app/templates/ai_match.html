@@ -4,113 +4,83 @@
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_match.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
 {% endblock %}
 
 {% block content %}
 <div class="container">
-
-    <!-- Main Content -->
     <main>
-
         <h1>AI Match &amp; Explanation</h1>
 
-        <div class="content">
-
-            <!-- Lost Item Card -->
-            <section class="lost-card">
-
-                <h3>Your lost report</h3>
-
-                <div class="item-image" id="lostImage">
-                    <div class="image-placeholder">{{ icon('package', 56, 1.4) }}</div>
-                </div>
-
-                <h2 id="lostName">Loading...</h2>
-
-                <p class="location" id="lostLocation"></p>
-
-                <div class="tags" id="lostTags"></div>
-
-            </section>
-
-
-            <!-- Match Details -->
-            <section class="match-card">
-
-                <div class="match-top">
-
-                    <!-- Found Item -->
-                    <div class="found-item">
-
-                        <h3>Best potential match</h3>
-
-                        <div class="item-image" id="foundImage">
-                            <div class="image-placeholder">{{ icon('package', 56, 1.4) }}</div>
-                        </div>
-
-                        <p class="location" id="foundLocation"></p>
-
-                    </div>
-
-
-                    <!-- AI Match Scores -->
-                    <div class="match-details">
-
-                        <div class="match-heading">
-
-                            <h3>Why this matched</h3>
-
-                            <span class="percentage" id="matchPercentage">
-                                0% match
-                            </span>
-
-                        </div>
-
-                        <div id="matchMetrics"></div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- AI Explanation -->
-                <div class="explanation">
-
-                    <h3>Explanation</h3>
-
-                    <p id="explanationText">
-                        Generating explanation...
-                    </p>
-
-                </div>
-
-
-                <!-- Duplicate Report -->
-                <div class="duplicate" id="duplicateNotice">
-                    Possible duplicate report merged
-                </div>
-
-
-                <!-- Action Buttons -->
-                <div class="buttons">
-
-                    <button class="claim-btn" id="claimBtn">
-                        This is mine – Claim
-                    </button>
-
-                    <button class="reject-btn" id="rejectBtn">
-                        Not a match
-                    </button>
-
-                </div>
-
-                <p class="action-message" id="actionMessage"></p>
-
-            </section>
-
+        {% if not group %}
+        <section class="match-card"><p>You have no open lost report yet. <a href="{{ url_for('report_lost.index') }}">Report a lost item</a> and we will look for matches.</p></section>
+        {% else %}
+        <div class="s5-nav">
+            <form method="get"><label for="lostPick">Your lost report</label>
+                <select id="lostPick" name="lost" onchange="this.form.submit()">
+                    {% for g in groups %}<option value="{{ g.lost.raw_id }}" {{ 'selected' if g.lost.raw_id == group.lost.raw_id }}>LR-{{ g.lost.raw_id }}: {{ g.lost.description[:40] }} ({{ g.matches|length }})</option>{% endfor %}
+                </select></form>
+            {% if match %}<span>Match {{ rank }} of {{ group.matches|length }}</span>
+                {% if rank > 1 %}<a class="rc-btn sm sec" href="?lost={{ group.lost.raw_id }}&rank={{ rank - 1 }}">Previous</a>{% endif %}
+                {% if rank < group.matches|length %}<a class="rc-btn sm sec" href="?lost={{ group.lost.raw_id }}&rank={{ rank + 1 }}">Next</a>{% endif %}{% endif %}
         </div>
 
-    </main>
+        <div class="content">
+            <section class="lost-card">
+                <h3>Your lost report</h3>
+                <div class="item-image">
+                    {% if lost_image %}<img src="{{ url_for('static', filename='uploads/' ~ lost_image) }}" alt="Your lost item" style="width:100%;height:100%;object-fit:cover;border-radius:10px">
+                    {% else %}<div class="image-placeholder">{{ icon('package', 56, 1.4) }}</div>{% endif %}
+                </div>
+                <h2>{{ group.lost.description[:60] }}</h2>
+                <p class="location">{{ icon('pin', 15) }} {{ group.lost.location }}</p>
+                <div class="tags"><span>{{ group.lost.category }}</span>{% if group.lost.colour %}<span>{{ group.lost.colour|capitalize }}</span>{% endif %}{% if group.lost.brand %}<span>{{ group.lost.brand|capitalize }}</span>{% endif %}</div>
+            </section>
 
+            <section class="match-card">
+                {% if not match %}
+                <p>No match above {{ threshold }}% yet. We will alert you as soon as one appears.</p>
+                {% else %}
+                <div class="match-top">
+                    <div class="found-item">
+                        <h3>{{ 'Best potential match' if rank == 1 else 'Potential match' }}</h3>
+                        <div class="item-image">
+                            {% if match.found.image %}<img src="{{ url_for('static', filename='uploads/' ~ match.found.image) }}" alt="Found item" style="width:100%;height:100%;object-fit:cover;border-radius:10px">
+                            {% else %}<div class="image-placeholder">{{ icon('package', 56, 1.4) }}</div>{% endif %}
+                        </div>
+                        <p class="location">{{ icon('pin', 15) }} {{ match.found.location }}</p>
+                        <p>{{ match.found.description[:80] }}</p>
+                    </div>
+                    <div class="match-details">
+                        <div class="match-heading"><h3>Why this matched</h3><span class="percentage">{{ match.score }}% match</span></div>
+                        <ul class="s5-metrics">
+                            {% for f in match.explanation.factors if f.score is not none %}
+                            <li><span>{{ f.name }}</span><progress class="s5-bar" max="100" value="{{ f.score }}" aria-label="{{ f.name }} score"></progress><b>{{ f.score }}%</b></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="explanation">
+                    <h3>Explanation</h3>
+                    <p>{{ match.explanation.summary }}</p>
+                    <ul class="s5-why">{% for f in match.explanation.factors %}<li><strong>{{ f.name }}:</strong> {{ f.text }}</li>{% endfor %}</ul>
+                    {% if match.result.image_near_identical %}<p><span class="s5-pill green">Near-identical photos: high-confidence candidate</span></p>{% endif %}
+                </div>
+
+                {% if duplicate %}<div class="duplicate">Possible duplicate report merged</div>{% endif %}
+
+                <div class="buttons">
+                    <a class="claim-btn" href="{{ url_for('ownership.index', found_id=match.found.raw_id) }}" style="text-decoration:none;text-align:center">This is mine - Claim</a>
+                    <form method="post" action="{{ url_for('ai_match.dismiss') }}" style="display:contents">
+                        <input type="hidden" name="lost_id" value="{{ group.lost.raw_id }}"><input type="hidden" name="found_id" value="{{ match.found.raw_id }}">
+                        <button class="reject-btn" type="submit">Not a match</button>
+                    </form>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+        {% endif %}
+    </main>
 </div>
 {% endblock %}

@@ -15,3 +15,4 @@ from app.models.attribute_model import LostAttributeModel, SavedAttributeModel
 from app.models.verification_model import VerificationModel
 from app.models.match_models import MatchSettingsModel, AreaModel, MatchResultModel
 from app.models.vault_model import VaultModel
+from app.models.support_models import GeocodeCacheModel, SynonymModel, StatusUpdateModel, ChatReportModel, DismissalModel

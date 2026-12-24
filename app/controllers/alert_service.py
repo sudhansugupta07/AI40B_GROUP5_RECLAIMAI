@@ -5,6 +5,10 @@ from app.models.duplicate_model import DuplicateModel
 from app.models.found_report_model import FoundReportModel
 from app.models.lost_report_model import LostReportModel
 from app.models.match_models import MatchResultModel
+<<<<<<< HEAD
+from app.models.report_image_model import ReportImageModel
+=======
+>>>>>>> dee08fbdfb9da6819612d299818177f0231f8aea
 
 
 class AlertService:
@@ -12,15 +16,26 @@ class AlertService:
 
     MIN_STORED_SCORE = 40           # lowest alert sensitivity a user can pick
 
+<<<<<<< HEAD
+    def __init__(self):
+        self.images = {"lost": ReportImageModel.first_image_map("lost"), "found": ReportImageModel.first_image_map("found")}
+
+    def _as_input(self, row, time_key, kind):
+=======
     @staticmethod
     def _as_input(row, time_key):
+>>>>>>> dee08fbdfb9da6819612d299818177f0231f8aea
         return {"category": row["category"], "description": row["description"], "location": row["location"],
-                "when": row[time_key].strftime(SampleData.TIME_FORMAT)}
+                "when": row[time_key].strftime(SampleData.TIME_FORMAT), "image": self.images[kind].get(row["id"])}
 
     def _alert(self, scorer, lost, found, skip, rows):
         if lost["user_id"] == found["user_id"] or f"LR-{lost['id']}" in skip or f"FR-{found['id']}" in skip:
             return
+<<<<<<< HEAD
+        result = scorer.compute(self._as_input(lost, "lost_at", "lost"), self._as_input(found, "found_at", "found"))
+=======
         result = scorer.compute(self._as_input(lost, "lost_at"), self._as_input(found, "found_at"))
+>>>>>>> dee08fbdfb9da6819612d299818177f0231f8aea
         if result["total"] >= 30:
             rows.append(MatchResultModel.row(lost["id"], found["id"], result))       # keep the factor scores
         if result["total"] >= self.MIN_STORED_SCORE:
@@ -45,3 +60,4 @@ class AlertService:
     def regenerate_all(self):
         for lost in LostReportModel.open_reports():
             self.for_lost(lost["id"])
+            

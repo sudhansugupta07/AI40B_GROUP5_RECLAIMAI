@@ -2,6 +2,7 @@
 {% from "_icons.html" import icon %}
 {% block title %}AI Matching{% endblock %}
 {% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/matching.css') }}">
 {% endblock %}
@@ -27,6 +28,8 @@
     <div class="mt-match">
       <div class="mt-head"><strong>Found {{ m.found.id }}</strong> <span class="rc-badge {{ 'green' if m.score >= 80 else 'amber' }}">{{ m.score }}% match</span></div>
       <p>{{ m.found.description }}<br><span class="mt-meta">{{ icon('pin') }}{{ m.found.location }}</span></p>
+      <p class="mt-explain"><strong>{{ m.explanation.summary }}</strong>{% if m.result.image_near_identical %} <span class="rc-badge green">Near-identical photos</span>{% endif %}</p>
+      <ul class="s5-why">{% for f in m.explanation.factors %}<li><strong>{{ f.name }}{% if f.score is not none %} {{ f.score }}%{% endif %}:</strong> {{ f.text }}</li>{% endfor %}</ul>
       <ul class="mt-notes">
         <li>{{ icon('navigation', 15) }}<strong>Distance:</strong> {{ (m.distance ~ ' km') if m.distance is not none else 'not available' }}. {{ m.notes.Location }}.</li>
         <li>{{ icon('clock', 15) }}<strong>Time gap:</strong> {{ m.gap }} h. {{ m.notes.Time }}.</li>

@@ -2,6 +2,7 @@ from flask import render_template, request, redirect, url_for, abort, flash
 from app.controllers.roles_controller import AccessControl
 from app.models.audit_log_model import AuditLogModel
 from app.models.report_model import ReportModel
+from app.models.support_models import ChatReportModel
 from app.models.user_model import UserModel
 
 
@@ -38,7 +39,7 @@ class ModerationController:
         if only_flagged:
             reports = [r for r in reports if r["flagged"] or r["removed"]]
         return render_template("moderation.html", reports=reports, users=self._users(),
-                               log=AuditLogModel.recent(25), tab=tab,
+                               log=AuditLogModel.recent(25), tab=tab, chat_reports=ChatReportModel.open_and_recent(),
                                only_flagged=only_flagged, all_users=UserModel.users_by_id())
 
     def report_action(self, report_id, action):
@@ -50,6 +51,12 @@ class ModerationController:
         AuditLogModel.log(self.access.current_user_id(), f"Report {action}", report_id)
         flash(f"{report_id}: {action} done")
         return redirect(url_for("moderation.index"))
+
+    def review_chat(self, report_id):
+        ChatReportModel.update(report_id, status="reviewed")
+        AuditLogModel.log(self.access.current_user_id(), "Chat report reviewed", f"#{report_id}")
+        flash("Chat report marked as reviewed.")
+        return redirect(url_for("moderation.index", tab="chats"))
 
     def account_action(self, user_id, action):
         user = UserModel.find(user_id)

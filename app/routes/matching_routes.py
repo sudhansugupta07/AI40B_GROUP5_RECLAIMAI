@@ -15,9 +15,11 @@ class MatchingRoutes:
 
         self.bp.route("/matching")(login_required(self.controller.index))
         self.bp.route("/matching/rematch", methods=["POST"])(login_required(self.controller.rematch))
+        self.bp.route("/matching/dismiss", methods=["POST"])(login_required(self.controller.dismiss))
 
         admin_only = self.access.role_required("admin")
         self.bp.route("/matching/settings")(admin_only(self.controller.settings))
         self.bp.route("/matching/settings", methods=["POST"], endpoint="save_settings")(admin_only(self.controller.save_settings))
 
         return self.bp
+    

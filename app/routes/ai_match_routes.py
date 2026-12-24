@@ -10,5 +10,6 @@ class AiMatchRoutes:
 
     def register(self):
         self.bp.route("/matches")(self.controller.index)
+        self.bp.route("/matches/dismiss", methods=["POST"])(self.controller.dismiss)
 
         return self.bp

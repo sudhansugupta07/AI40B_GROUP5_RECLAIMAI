@@ -1,6 +1,8 @@
 import math
 from datetime import datetime
 from difflib import SequenceMatcher
+from app.controllers.image_similarity import ImageSimilarity
+from app.controllers.semantic_service import SemanticMatcher
 from app.models.match_models import AreaModel, MatchSettingsModel
 
 TIME_FORMAT = "%Y-%m-%d %H:%M"
@@ -21,6 +23,7 @@ class MatchScorer:
         total = sum(self.settings[f"weight_{name.lower()}"] for name in self.FACTORS) or 100
         self.weights = {name: self.settings[f"weight_{name.lower()}"] / total for name in self.FACTORS}
         self.areas = AreaModel.all_areas()
+        self.semantic = SemanticMatcher()
 
     # ---------- location (story 3.4) ----------
 
@@ -85,13 +88,24 @@ class MatchScorer:
         """lost / found: dicts with category, description, location and when ('YYYY-MM-DD HH:MM')."""
         location, distance, location_note = self._location(lost["location"], found["location"])
         time, gap, time_note = self._time(lost["when"], found["when"])
+        # description: 40% plain keywords + 60% meaning ("bag" ~ "backpack"); non-English text falls back to keywords
+        description, keyword, meaning, pairs, degraded = self.semantic.description_score(lost["description"], found["description"])
         factors = {
             "Category": 1.0 if lost["category"].lower() == found["category"].lower() else 0.0,
-            "Description": SequenceMatcher(None, lost["description"].lower(), found["description"].lower()).ratio(),
+            "Description": description,
             "Location": location,
             "Time": time,
         }
-        total = round(sum(self.weights[name] * value for name, value in factors.items()) * 100)
-        return {"total": total, "factors": {name: round(value * 100) for name, value in factors.items()},
+        total = sum(self.weights[name] * value for name, value in factors.items()) * 100
+
+        # photo similarity is an optional extra: reports without a photo are left out of image scoring only
+        image = ImageSimilarity.similarity(lost.get("image"), found.get("image"))
+        image_share = self.settings.get("weight_image", 0) / 100
+        if image is not None and image_share:
+            total = (1 - image_share) * total + image_share * image
+        return {"total": round(total), "factors": {name: round(value * 100) for name, value in factors.items()},
                 "gap_hours": gap, "distance_km": distance,
-                "notes": {"Location": location_note, "Time": time_note}}
+                "notes": {"Location": location_note, "Time": time_note},
+                "keyword_score": round(keyword * 100), "semantic_score": None if meaning is None else round(meaning * 100),
+                "semantic_pairs": pairs, "degraded": degraded,
+                "image_score": image, "image_near_identical": image is not None and image >= 90}

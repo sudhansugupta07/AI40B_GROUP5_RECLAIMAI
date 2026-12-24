@@ -5,17 +5,18 @@ from app.models.base_model import BaseModel
 
 class UserModel(BaseModel):
     table = "users"
-    columns = ("name", "email", "phone", "password_hash", "role", "failed_verifications", "status")
+    columns = ("name", "email", "phone", "password_hash", "role", "failed_verifications", "status", "trust_score", "email_verified")
 
     ROLES = ("user", "finder", "staff", "admin")
 
     @classmethod
-    def register(cls, name, email, password, phone=None, role="user"):
+    def register(cls, name, email, password, phone=None, role="user", verified=True):
         """Create an account with a hashed password. Returns the new user id."""
         if role not in cls.ROLES:
             role = "user"
         return cls.create(name=name, email=email.lower(), phone=phone or None,
-                          password_hash=generate_password_hash(password), role=role)
+                          password_hash=generate_password_hash(password), role=role,
+                          email_verified=1 if verified else 0)
 
     @classmethod
     def find_by_email(cls, email):
@@ -55,3 +56,16 @@ class UserModel(BaseModel):
     def set_status(cls, user_id, status):
         if status in ("active", "suspended"):
             cls.update(user_id, status=status)
+
+    @classmethod
+    def set_password(cls, user_id, password):
+        cls.update(user_id, password_hash=generate_password_hash(password))
+
+    @classmethod
+    def check_password(cls, user, password):
+        return check_password_hash(user["password_hash"], password)
+
+    @classmethod
+    def phone_taken(cls, phone, except_user_id):
+        return Database.fetch_one("SELECT id FROM users WHERE phone = %s AND id <> %s", (phone, except_user_id)) is not None
+    

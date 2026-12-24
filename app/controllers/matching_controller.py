@@ -1,10 +1,12 @@
 from flask import render_template, request, redirect, url_for, flash
+from app.controllers.match_explainer import MatchExplainer
 from app.controllers.match_scorer import MatchScorer
 from app.controllers.roles_controller import AccessControl
 from app.controllers.sample_data import SampleData
 from app.models.audit_log_model import AuditLogModel
 from app.models.match_models import MatchResultModel, MatchSettingsModel
 from app.models.report_model import ReportModel
+from app.models.support_models import DismissalModel
 
 
 class MatchingController:
@@ -32,16 +34,20 @@ class MatchingController:
         found_reports = [r for r in reports if r["type"] == "found"]
 
         groups, to_store = [], []
+        dismissed = DismissalModel.for_user(user_id)
         for lost in lost_reports:
             ranked = []
             for found in found_reports:
+                if (lost["raw_id"], found["raw_id"]) in dismissed:       # the owner said "not a match"
+                    continue
                 result = scorer.compute(lost, found)
                 if result["total"] >= self.STORE_FROM:
                     to_store.append(MatchResultModel.row(lost["raw_id"], found["raw_id"], result))
                 if result["total"] >= threshold:         # only matches above the relevance threshold
                     ranked.append({"found": found, "score": result["total"], "factors": result["factors"],
                                    "gap": result["gap_hours"], "distance": result["distance_km"],
-                                   "notes": result["notes"]})
+                                   "notes": result["notes"], "result": result,
+                                   "explanation": MatchExplainer.explain(result, lost, found)})
             groups.append({"lost": lost, "matches": sorted(ranked, key=lambda m: m["score"], reverse=True)})
         MatchResultModel.save_many(to_store)             # factor scores are saved beside the final score
         return groups, scorer
@@ -68,17 +74,26 @@ class MatchingController:
         flash(f"Re-match complete: {sum(len(g['matches']) for g in groups)} match(es) above {threshold}%.")
         return redirect(url_for("matching.index"))
 
+    def dismiss(self):
+        """'Not a match': hide this suggestion for the current user."""
+        lost_id, found_id = request.form.get("lost_id", type=int), request.form.get("found_id", type=int)
+        if lost_id and found_id:
+            DismissalModel.dismiss(self.access.current_user_id(), lost_id, found_id)
+            flash("Got it. That item will not be suggested again.")
+        return redirect(url_for("ai_match.index"))
+
     def settings(self):
         return render_template("match_settings.html", s=MatchSettingsModel.load(),
                                max_weight=MatchSettingsModel.MAX_SINGLE_WEIGHT, errors=[])
 
     def save_settings(self):
         names = ("weight_category", "weight_description", "weight_location", "weight_time",
-                 "radius_km", "location_boost", "time_window_hours", "default_threshold")
+                 "radius_km", "location_boost", "time_window_hours", "default_threshold", "weight_image")
         values, errors = {}, []
+        current = MatchSettingsModel.load()
         for name in names:
             try:
-                values[name] = float(request.form.get(name, ""))
+                values[name] = float(request.form.get(name, current[name] if name == "weight_image" else ""))
             except ValueError:
                 errors.append(f"{name.replace('_', ' ').capitalize()} must be a number.")
         if not errors:
@@ -91,6 +106,8 @@ class MatchingController:
                 errors.append("The radius must be between 0.1 and 50 km.")
             if not 0 <= values["location_boost"] <= 50:
                 errors.append("The location boost must be between 0 and 50.")
+            if not 0 <= values["weight_image"] <= 30:
+                errors.append("The photo share must be between 0 and 30.")
             if not 6 <= values["time_window_hours"] <= 720:
                 errors.append("The time window must be between 6 and 720 hours.")
             if not 10 <= values["default_threshold"] <= 95:
