@@ -2,6 +2,7 @@ import secrets
 from datetime import datetime
 from flask import render_template, request, redirect, url_for, flash, session, jsonify, abort
 from app.controllers.alert_service import AlertService
+from app.controllers.finder_matches import potential_owners
 from app.controllers.classifier_service import CategoryClassifier
 from app.controllers.report_helpers import ReportHelpers
 from app.controllers.roles_controller import AccessControl
@@ -69,6 +70,7 @@ class ClassificationController:
     def _render_form(self, form, errors):
         return render_template(
             "classification.html",
+            owners=potential_owners(AccessControl().current_user_id()),
             form=form,
             errors=errors,
             categories=self.CATEGORIES,
@@ -125,7 +127,8 @@ class ClassificationController:
                   "location": row["location"], "found_at": row["found_at"].strftime("%d %b %Y, %I:%M %p"),
                   "custody": self.CUSTODY["recovery_point" if row["custody"] == "dropped" else "personal"],
                   "recovery_point": row["point_name"] or "", "submitted_at": row["created_at"].strftime("%d %b %Y, %I:%M %p")}
-        return render_template("classification_confirmation.html", report=report)
+        return render_template("classification_confirmation.html", report=report,
+                               owners=potential_owners(row["user_id"], row["id"]))
 
     def suggest_api(self):
         """Story 6: the AI suggestion (with its confidence) shown while the user types a description."""

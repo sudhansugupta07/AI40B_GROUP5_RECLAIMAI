@@ -1,0 +1,9 @@
+<section class="form-card">
+  <h2>AI potential matches: people who lost a similar item</h2>
+  {% for o in owners %}
+  <p><strong>{{ o.name.split()[0] }}</strong> lost: {{ o.category }} near {{ o.location }} on {{ o.lost_at.strftime('%d %b %Y') }}
+     ({{ o.total|round|int }}% match, your report FR-{{ o.found_id }})</p>
+  {% else %}
+  <p>No matching lost reports yet. You will be emailed if someone claims your item.</p>
+  {% endfor %}
+</section>

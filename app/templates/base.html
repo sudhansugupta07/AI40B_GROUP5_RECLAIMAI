@@ -27,8 +27,7 @@
             <a href="{{ url_for('report_lost.index') }}" class="{{ 'active' if ep.startswith('report_') or ep.startswith('upload.') or ep.startswith('classification.') or ep.startswith('attributes.') or ep.startswith('duplicates.') }}">Report</a>
             <a href="{{ url_for('ai_match.index') }}" class="{{ 'active' if ep in ['ai_match.index', 'ownership.index'] or ep.startswith('matching.') or ep.startswith('verification.') or ep.startswith('photo_compare.') }}">Matches</a>
             <a href="{{ url_for('search.index') }}" class="{{ 'active' if ep == 'search.index' }}">Search</a>
-            <a href="{{ url_for('recovery_points.index') }}" class="{{ 'active' if ep.startswith('recovery_points.') }}">Recovery Points</a>
-            <a href="{{ url_for('notifications.index') }}" class="{{ 'active' if ep.startswith('notifications.') }}">Alerts{% if unread_alerts %} ({{ unread_alerts }}){% endif %}</a>
+            <a href="{{ url_for('recovery.index') }}" class="{{ 'active' if ep.startswith('recovery.') }}">Chat</a>            <a href="{{ url_for('notifications.index') }}" class="{{ 'active' if ep.startswith('notifications.') }}">Alerts{% if unread_alerts %} ({{ unread_alerts }}){% endif %}</a>
             <a href="{{ url_for('map.index') }}" class="{{ 'active' if ep.startswith('map.') }}">Map</a>
             <a href="{{ url_for('vault.index') }}" class="{{ 'active' if ep.startswith('vault.') }}">Vault</a>
             <a href="{{ url_for('claims.review') if current_role in ['staff', 'admin'] else url_for('claims.mine') }}" class="{{ 'active' if ep.startswith('claims.') }}">Claims</a>

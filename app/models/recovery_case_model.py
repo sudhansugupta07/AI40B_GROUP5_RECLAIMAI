@@ -23,9 +23,9 @@ class RecoveryCaseModel(BaseModel):
     @classmethod
     def latest_for_user(cls, user_id):
         return Database.fetch_one(
-            cls.DETAIL_SQL + "WHERE cl.user_id = %s OR f.user_id = %s ORDER BY rc.updated_at DESC, rc.id DESC LIMIT 1",
+            cls.DETAIL_SQL + "WHERE cl.user_id = %s OR f.user_id = %s "
+            "ORDER BY COALESCE((SELECT MAX(m.id) FROM chat_messages m WHERE m.case_id = rc.id), 0) DESC, rc.id DESC LIMIT 1",
             (user_id, user_id))
-
     @classmethod
     def latest_any(cls):
         return Database.fetch_one(cls.DETAIL_SQL + "ORDER BY rc.updated_at DESC, rc.id DESC LIMIT 1")

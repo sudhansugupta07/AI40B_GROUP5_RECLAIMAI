@@ -29,6 +29,7 @@
         </dl>
     </section>
 
+    {% include "_owners.html" %}
     <div class="confirm-actions">
         <a href="{{ url_for('classification.index') }}" class="btn-outline">Report another item</a>
         <a href="{{ url_for('auth.dashboard') }}" class="btn-solid">Back to dashboard</a>

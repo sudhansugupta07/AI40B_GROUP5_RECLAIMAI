@@ -18,6 +18,6 @@ class RecoveryRoutes:
         self.bp.route("/recovery/<int:case_id>/message", methods=["POST"])(login(self.controller.send_message))
         self.bp.route("/recovery/<int:case_id>/book", methods=["POST"])(login(self.controller.book))
         self.bp.route("/recovery/<int:case_id>/report", methods=["POST"])(login(self.controller.report_chat))
-        self.bp.route("/recovery/<int:case_id>/confirm", methods=["POST"])(staff(self.controller.confirm_handover))
+        self.bp.route("/recovery/<int:case_id>/confirm", methods=["POST"])(login(self.controller.confirm_handover))
 
         return self.bp

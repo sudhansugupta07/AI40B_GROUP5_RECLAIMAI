@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Confirm the item you found{% endblock %}
+{% block content %}
+<main style="max-width:560px;margin:32px auto;padding:0 16px">
+  <h1>Confirm the item you found</h1>
+  <p>Look at the item and answer in your own words.</p>
+  <form method="post">
+    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+    {% for i in picked %}
+    <p><label>{{ questions[i] }}<br><textarea name="q{{ i }}" rows="3" style="width:100%" required></textarea></label></p>
+    {% endfor %}
+    <button type="submit" class="btn-solid">Send answers</button>
+  </form>
+</main>
+{% endblock %}

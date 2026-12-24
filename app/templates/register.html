@@ -52,8 +52,8 @@
                     <input type="password" name="password" minlength="8" placeholder="At least 8 characters" required></div>
                 <div class="input-group"><label>I want to</label>
                     <select name="role">
-                        <option value="user" {{ 'selected' if form.role == 'user' }}>Report lost items</option>
-                        <option value="finder" {{ 'selected' if form.role == 'finder' }}>Report found items</option>
+                        <option value="user" {{ 'selected' if form.role == 'user' }}>I lost something</option>
+                        <option value="finder" {{ 'selected' if form.role == 'finder' }}>I found something</option>
                     </select></div>
                 <button type="submit" class="login-btn">Create account</button>
             </form>

@@ -1,3 +1,5 @@
+from flask import request
+from app.controllers.email_service import EmailService
 from app.database import Database
 from app.models.support_models import StatusUpdateModel
 
@@ -12,6 +14,10 @@ class StatusService:
     @staticmethod
     def notify(user_id, title, body, link=None):
         StatusUpdateModel.notify(user_id, title, body, link)
+        user = Database.fetch_one("SELECT email FROM users WHERE id = %s", (user_id,))
+        if user:
+            url = request.host_url.rstrip("/") + link if link else request.host_url
+            EmailService.send(user["email"], "ReclaimAI: " + title, f"{body}\n\nOpen: {url}")
 
     # ---------- the journey of one report ----------
 

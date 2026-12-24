@@ -21,6 +21,8 @@ class AccessControl:
         role = session.get("role")
         if not role and isinstance(session.get("user"), dict):
             role = session["user"].get("role")
+        if role == "finder":
+            return "user"          # every normal account can report lost AND found
         return role if role in cls.ROLES else "user"
 
     @staticmethod
@@ -65,7 +67,7 @@ class AccessControl:
             def wrapper(*args, **kwargs):
                 if not cls.is_logged_in():
                     return redirect(cls._login_url())
-                if cls.current_role() not in roles:
+                if cls.current_role() not in (roles + ("user",) if "finder" in roles else roles):
                     abort(403)
                 return view(*args, **kwargs)
             return wrapper

@@ -83,7 +83,11 @@ class RecoveryController:
         if cleaned != body:
             flash("For your safety, phone numbers and email addresses are hidden. Arrange the handover through staff.", "error")
         if cleaned:
-            RecoveryCaseModel.add_message(case["id"], cleaned, self.access.current_user_id())
+            
+            sender = self.access.current_user_id()
+            RecoveryCaseModel.add_message(case["id"], cleaned, sender)
+            for person in {case["claimant_id"], case["finder_id"]} - {sender}:
+                StatusService.notify(person, "New chat message", cleaned, f"/recovery?case_id={case['id']}")
         return redirect(url_for("recovery.index", case_id=case["id"]) + "#chat-title")
 
     def book(self, case_id):
@@ -125,13 +129,17 @@ class RecoveryController:
 
     def confirm_handover(self, case_id):
         case = self._load_case(case_id)
-        if case["stage"] < 3:
+        if not self._is_staff() and self.access.current_user_id() != case["claimant_id"]:
+            abort(403)
+        if case["stage"] >= 4:
+            flash("This case is already closed.", "error")
+        elif case["stage"] < 3:
             flash("Book a handover slot first.", "error")
         else:
             RecoveryCaseModel.mark_handed_over(case["id"])
-            RecoveryCaseModel.add_message(case["id"], "Staff confirmed the handover. Case closed.")
+            RecoveryCaseModel.add_message(case["id"], "Handover confirmed. Case closed.")
             TrustService.award_recovery(case["id"])
             for person in {case["claimant_id"], case["finder_id"]}:
-                StatusService.notify(person, "Item handed over", "Staff confirmed the handover. The case is closed. Thank you.", "/status")
+                StatusService.notify(person, "Item handed over", "The handover was confirmed and the case is closed. Thank you.", "/status")
             flash("Handover confirmed.")
         return redirect(url_for("recovery.index", case_id=case_id))

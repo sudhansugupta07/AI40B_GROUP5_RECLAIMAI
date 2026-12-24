@@ -68,7 +68,7 @@ class AuthController:
             if error:
                 return render_template("register.html", form=form, error=error), 400
 
-            role = form["role"] if form["role"] in ("user", "finder") else "user"      # staff/admin are assigned by an admin
+            role = "user"      # the choice on the form only picks the first page; staff/admin are assigned by an admin
             need_code = current_app.config.get("REQUIRE_EMAIL_VERIFICATION", True)
             user_id = UserModel.register(form["name"], form["email"], password, form["phone"], role, verified=not need_code)
 
@@ -80,7 +80,7 @@ class AuthController:
                 self._send_code(UserModel.find(user_id), "verify")
                 return redirect(url_for("auth.verify_email"))
             flash(f"Account created. Welcome, {form['name']}!")
-            return redirect(url_for("auth.dashboard"))
+            return redirect(url_for("classification.index" if form["role"] == "finder" else "report_lost.index"))
         return render_template("register.html", form=form, error=None)
 
     def logout(self):

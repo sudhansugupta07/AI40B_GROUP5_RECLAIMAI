@@ -6,6 +6,7 @@ from app.controllers.match_scorer import MatchScorer
 from app.controllers.matching_controller import MatchingController
 from app.controllers.roles_controller import AccessControl
 from app.controllers.sample_data import SampleData
+from app.controllers.status_service import StatusService
 from app.models.claim_model import ClaimModel
 from app.models.found_report_model import FoundReportModel
 from app.models.lost_report_model import LostReportModel
@@ -127,5 +128,8 @@ class OwnershipController:
         ClaimModel.log_stage(claim_id, "Submitted", user_id, f"Claim submitted. Answers matched {confidence}%")
         if status == "rejected":
             UserModel.add_failed_verification(user_id)
-        flash(f"Claim CL-{claim_id} submitted. A staff member will review it and you can follow it under Claims.")
+        if status != "rejected":
+            StatusService.notify(found["user_id"], "Someone says the item you found is theirs",
+                                 "Please answer two short questions about it.", f"/claims/{claim_id}/finder")
+        flash(f"Claim CL-{claim_id} submitted. The finder has been asked to confirm some details.")
         return redirect(url_for("ownership.index", found_id=found["id"]))
