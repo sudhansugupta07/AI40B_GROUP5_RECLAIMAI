@@ -9,7 +9,8 @@ class MatchSettingsModel(BaseModel):
     columns = ("value",)
 
     DEFAULTS = {"weight_category": 20, "weight_description": 30, "weight_location": 25, "weight_time": 25,
-                "radius_km": 2.0, "location_boost": 15, "time_window_hours": 72, "default_threshold": 55}
+                "radius_km": 2.0, "location_boost": 15, "time_window_hours": 72, "default_threshold": 55,
+                "weight_image": 15}                 # photo share, only used when BOTH reports have a photo
     MAX_SINGLE_WEIGHT = 40      # no single factor may carry a match on its own
 
     @classmethod
@@ -43,19 +44,20 @@ class AreaModel(BaseModel):
 class MatchResultModel(BaseModel):
     table = "match_results"
     columns = ("lost_report_id", "found_report_id", "total", "category_score", "description_score",
-               "location_score", "time_score", "distance_km", "gap_hours")
+               "location_score", "time_score", "distance_km", "gap_hours", "image_score", "semantic_score")
 
     SQL = ("INSERT INTO match_results (lost_report_id, found_report_id, total, category_score, description_score, "
-           "location_score, time_score, distance_km, gap_hours) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+           "location_score, time_score, distance_km, gap_hours, image_score, semantic_score) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
            "ON DUPLICATE KEY UPDATE total = VALUES(total), category_score = VALUES(category_score), "
            "description_score = VALUES(description_score), location_score = VALUES(location_score), "
-           "time_score = VALUES(time_score), distance_km = VALUES(distance_km), gap_hours = VALUES(gap_hours)")
+           "time_score = VALUES(time_score), distance_km = VALUES(distance_km), gap_hours = VALUES(gap_hours), "
+           "image_score = VALUES(image_score), semantic_score = VALUES(semantic_score)")
 
     @classmethod
     def row(cls, lost_id, found_id, result):
         f = result["factors"]
         return (lost_id, found_id, result["total"], f["Category"], f["Description"], f["Location"], f["Time"],
-                result["distance_km"], result["gap_hours"])
+                result["distance_km"], result["gap_hours"], result.get("image_score"), result.get("semantic_score"))
 
     @classmethod
     def save_many(cls, rows):
