@@ -122,10 +122,23 @@ class Database:
         ("ownership_claims", "stage",
          "ENUM('Submitted','Under Review','Verification','Approved','Rejected') NOT NULL DEFAULT 'Submitted'"),
         ("ownership_claims", "rejection_reason", "VARCHAR(255) NULL"),
+        ("users", "email_verified", "TINYINT(1) NOT NULL DEFAULT 1"),      # existing accounts stay verified
+        ("lost_reports", "lat", "DECIMAL(9,6) NULL"), ("lost_reports", "lng", "DECIMAL(9,6) NULL"),
+        ("lost_reports", "colour", "VARCHAR(40) NULL"), ("lost_reports", "brand", "VARCHAR(60) NULL"),
+        ("lost_reports", "category_confidence", "INT NULL"), ("lost_reports", "needs_review", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("found_reports", "lat", "DECIMAL(9,6) NULL"), ("found_reports", "lng", "DECIMAL(9,6) NULL"),
+        ("found_reports", "colour", "VARCHAR(40) NULL"), ("found_reports", "brand", "VARCHAR(60) NULL"),
+        ("found_reports", "category_confidence", "INT NULL"), ("found_reports", "needs_review", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("found_reports", "vault_item_id", "INT NULL"),
+        ("vault_items", "qr_token", "VARCHAR(40) NULL"),
+        ("vault_items", "qr_active", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("match_results", "image_score", "INT NULL"),
+        ("match_results", "semantic_score", "INT NULL"),
     ]
 
     # Run once, right after the column in the key is added to an existing database
     BACKFILL = {
+        ("vault_items", "qr_token"): ["ALTER TABLE vault_items ADD UNIQUE KEY uq_qr (qr_token)"],
         ("ownership_claims", "stage"): [
             "UPDATE ownership_claims SET stage = CASE status WHEN 'verified' THEN 'Approved' WHEN 'review' THEN 'Under Review' "
             "WHEN 'rejected' THEN 'Rejected' ELSE 'Submitted' END",
@@ -255,3 +268,4 @@ class Database:
                      (1, "Samsung Galaxy phone", "Electronics", "Black Samsung phone with a blue case", "cat sticker on the back", "Thamel")])
         conn.commit()
         conn.close()
+
