@@ -1,6 +1,7 @@
 import re
 from difflib import SequenceMatcher
 from flask import render_template, request, redirect, url_for, flash
+from app.controllers.alert_service import AlertService
 from app.controllers.match_scorer import MatchScorer
 from app.controllers.matching_controller import MatchingController
 from app.controllers.roles_controller import AccessControl
@@ -9,6 +10,7 @@ from app.models.claim_model import ClaimModel
 from app.models.found_report_model import FoundReportModel
 from app.models.lost_report_model import LostReportModel
 from app.models.recovery_case_model import RecoveryCaseModel
+from app.models.report_image_model import ReportImageModel
 from app.models.recovery_point_model import RecoveryPointModel
 from app.models.user_model import UserModel
 
@@ -27,8 +29,10 @@ class OwnershipController:
 
     @staticmethod
     def _as_match_input(row, time_key):
+        kind = "lost" if time_key == "lost_at" else "found"
+        images = ReportImageModel.first_image_map(kind, [row["id"]])
         return {"category": row["category"], "description": row["description"], "location": row["location"],
-                "when": row[time_key].strftime(SampleData.TIME_FORMAT)}
+                "when": row[time_key].strftime(SampleData.TIME_FORMAT), "image": images.get(row["id"])}
 
     def _questions(self, lost):
         """(field name, question, text from the lost report the answer is compared with)."""
@@ -110,6 +114,10 @@ class OwnershipController:
                            / len(questions) * 100)
         status = "verified" if confidence >= self.VERIFIED_AT else "review" if confidence >= self.REVIEW_AT else "rejected"
         match_score = self.matcher.score(self._as_match_input(lost, "lost_at"), self._as_match_input(found, "found_at"))[0]
+
+        if match_score < AlertService.MIN_STORED_SCORE:          # a claim needs an existing match
+            flash("You can only claim an item that matches your lost report.", "error")
+            return redirect(url_for("ownership.index"))
 
         claim_id = ClaimModel.create(user_id=user_id, found_report_id=found["id"], lost_report_id=lost["id"],
                                      match_score=match_score, verification_confidence=confidence, status=status)
