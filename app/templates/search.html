@@ -3,222 +3,81 @@
 {% block title %}ReclaimAI - Search{% endblock %}
 
 {% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
 {% endblock %}
 
 {% block content %}
 <div class="main-container">
 
-    <!-- MAIN CONTENT -->
     <main class="content">
 
         <h1>Search, Filters &amp; Map</h1>
 
-        <!-- SEARCH BAR -->
+        <!-- SEARCH BAR: understands natural phrases like "black Samsung phone near library" -->
         <form class="search-container" id="searchForm">
-            <input type="text" id="searchInput" placeholder="Search for an item, brand or location..." value="black Samsung phone found near library">
+            <input type="text" id="searchInput" placeholder="Try: black Samsung phone near library" autocomplete="off">
             <button type="submit">Search</button>
         </form>
+        <div class="understood" id="understood"></div>
 
-        <!-- FILTER SECTION -->
+        <!-- FILTERS: all of them can be combined -->
         <section class="filters">
-
-            <select id="categoryFilter">
-                <option value="">Category</option>
-                <option value="Electronics">Electronics</option>
-                <option value="Accessories">Accessories</option>
-                <option value="Personal items">Personal items</option>
-            </select>
-
-            <select id="colourFilter">
-                <option value="">Colour</option>
-                <option value="Black">Black</option>
-                <option value="Blue">Blue</option>
-                <option value="Silver">Silver</option>
-            </select>
-
-            <select id="brandFilter">
-                <option value="">Brand</option>
-                <option value="Samsung">Samsung</option>
-                <option value="Generic">Generic</option>
-                <option value="Unknown">Unknown</option>
-            </select>
-
-            <select id="dateFilter">
-                <option value="">Date</option>
-                <option value="recent">Last 7 days</option>
-                <option value="older">Older</option>
-            </select>
-
-            <select id="statusFilter">
-                <option value="">Status</option>
-                <option value="Found">Found</option>
-                <option value="Lost">Lost</option>
-            </select>
-
-            <select id="locationFilter">
-                <option value="">Location</option>
-                <option value="Library">Library</option>
-                <option value="Hostel">Hostel</option>
-                <option value="Reception">Reception</option>
-                <option value="Canteen">Canteen</option>
-            </select>
-
+            <select id="categoryFilter"><option value="">Category</option></select>
+            <select id="colourFilter"><option value="">Colour</option></select>
+            <select id="brandFilter"><option value="">Brand</option></select>
+            <select id="dateFilter"><option value="">Date</option><option value="recent">Last 7 days</option><option value="older">Older</option></select>
+            <select id="statusFilter"><option value="">Lost or found</option><option value="Found">Found</option><option value="Lost">Lost</option></select>
+            <select id="locationFilter"><option value="">Location</option></select>
             <button type="button" id="clearFilters">Clear</button>
-
         </section>
+        <div class="chips" id="chips" aria-label="Applied filters"></div>
 
-        <!-- RESULTS AND MAP -->
         <section class="results-layout">
 
-            <!-- LEFT SIDE: ITEM RESULTS -->
             <div class="results-section">
-
                 <div class="results-heading">
-                    <h3 id="resultCount">4 items found</h3>
-                    <span>Sorted by relevance</span>
+                    <h3 id="resultCount">Searching...</h3>
+                    <span class="search-tools">
+                        <label for="sortBy">Sort by</label>
+                        <select id="sortBy"><option value="relevance">Relevance</option><option value="date">Date</option><option value="distance">Distance</option></select>
+                        <button type="button" id="useMyLocation">{{ icon('crosshair', 14) }} Near me</button>
+                    </span>
                 </div>
-
-                <div class="item-list" id="itemList">
-
-                    <!-- ITEM 1 -->
-                    <div class="item-card"
-                        data-name="Samsung phone"
-                        data-category="Electronics"
-                        data-colour="Black"
-                        data-brand="Samsung"
-                        data-status="Found"
-                        data-location="Library"
-                        data-date="recent"
-                        data-type="phone"
-                        data-description="Black Samsung smartphone reported at the library."
-                        data-place="Library · 15 Sep">
-                        <div class="item-image phone">
-                            <div class="phone-shape"></div>
-                        </div>
-                        <div class="item-details">
-                            <h3>Samsung phone <span>(Found)</span></h3>
-                            <p>Library · 15 Sep</p>
-                            <div class="match">Match 88%</div>
-                        </div>
-                        <button class="view-button">View</button>
-                    </div>
-
-                    <!-- ITEM 2 -->
-                    <div class="item-card"
-                        data-name="Black backpack"
-                        data-category="Accessories"
-                        data-colour="Black"
-                        data-brand="Generic"
-                        data-status="Found"
-                        data-location="Canteen"
-                        data-date="recent"
-                        data-type="bag"
-                        data-description="A black backpack was handed in."
-                        data-place="Canteen · 13 Sep">
-                        <div class="item-image">
-                            <div class="bag-shape"></div>
-                        </div>
-                        <div class="item-details">
-                            <h3>Black backpack <span>(Found)</span></h3>
-                            <p>Canteen · 13 Sep</p>
-                            <div class="view-label">View details</div>
-                        </div>
-                        <button class="view-button">View</button>
-                    </div>
-
-                    <!-- ITEM 3 -->
-                    <div class="item-card"
-                        data-name="Blue wallet"
-                        data-category="Personal items"
-                        data-colour="Blue"
-                        data-brand="Unknown"
-                        data-status="Lost"
-                        data-location="Hostel"
-                        data-date="recent"
-                        data-type="wallet"
-                        data-description="A blue wallet has been reported missing near the hostel."
-                        data-place="Hostel · 11 Sep">
-                        <div class="item-image">
-                            <div class="wallet-shape"></div>
-                        </div>
-                        <div class="item-details">
-                            <h3>Blue wallet <span class="lost">(Lost)</span></h3>
-                            <p>Hostel · 11 Sep</p>
-                            <div class="view-label">View details</div>
-                        </div>
-                        <button class="view-button">View</button>
-                    </div>
-
-                    <!-- ITEM 4 -->
-                    <div class="item-card"
-                        data-name="Silver keys"
-                        data-category="Personal items"
-                        data-colour="Silver"
-                        data-brand="Unknown"
-                        data-status="Found"
-                        data-location="Reception"
-                        data-date="recent"
-                        data-type="keys"
-                        data-description="A set of silver keys was found at reception."
-                        data-place="Reception · 13 Sep">
-                        <div class="item-image">
-                            <div class="keys-shape">{{ icon('key', 40, 1.5) }}</div>
-                        </div>
-                        <div class="item-details">
-                            <h3>Silver keys <span>(Found)</span></h3>
-                            <p>Reception · 13 Sep</p>
-                            <div class="view-label">View details</div>
-                        </div>
-                        <button class="view-button">View</button>
-                    </div>
-
-                </div>
-
-                <div class="empty-message" id="emptyMessage" hidden>
-                    No matching items found. Try changing your search or filters.
-                </div>
-
+                <div class="item-list" id="itemList"></div>
+                <div class="empty-message" id="emptyMessage" hidden></div>
             </div>
 
-            <!-- RIGHT SIDE: MAP -->
+            <!-- RIGHT SIDE: real map (OpenStreetMap) -->
             <div class="map-section">
-
                 <div class="map-legend">
-                    <span><i class="orange-dot"></i> Lost / Found</span>
-                    <span><i class="teal-dot"></i> Recovery point</span>
+                    <span><i class="orange-dot"></i> Lost</span>
+                    <span><i class="teal-dot"></i> Found</span>
                 </div>
-
-                <div class="map-grid" id="mapGrid">
-                    <div class="map-pin orange-pin" style="left:18%; top:22%;" data-pin="Samsung phone" title="Samsung phone"></div>
-                    <div class="map-pin orange-pin" style="left:42%; top:38%;" data-pin="Black backpack" title="Black backpack"></div>
-                    <div class="map-pin orange-pin" style="left:76%; top:57%;" data-pin="Blue wallet" title="Blue wallet"></div>
-                    <div class="map-pin teal-pin" style="left:32%; top:70%;" data-pin="Silver keys" title="Silver keys"></div>
-                    <div class="map-pin teal-pin" style="left:61%; top:18%;" title="Recovery point"></div>
-                </div>
-
-                <p class="map-caption">Illustrative campus map</p>
-
+                <div id="searchMap" data-lat="{{ centre[0] }}" data-lng="{{ centre[1] }}" data-tiles="{{ tiles }}"></div>
+                <p class="map-caption">Results are plotted on the map. <a href="{{ url_for('map.index') }}">Open the full map</a></p>
             </div>
 
         </section>
-
     </main>
-
 </div>
 
 <!-- ITEM DETAILS POPUP -->
 <div class="modal-overlay" id="detailModal" hidden>
     <div class="modal-content">
-        <button class="close-modal" id="closeModal">×</button>
+        <button class="close-modal" id="closeModal" aria-label="Close">×</button>
         <h2 id="modalTitle">Item name</h2>
         <p id="modalPlace"></p>
         <p id="modalDescription"></p>
         <div class="modal-buttons">
             <button id="closeDetails" class="secondary-button">Close</button>
-            <button id="interestedButton" class="primary-button">I'm interested</button>
+            <button id="interestedButton" class="primary-button">This might be mine</button>
         </div>
         <p id="actionMessage"></p>
     </div>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/map_common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
 {% endblock %}

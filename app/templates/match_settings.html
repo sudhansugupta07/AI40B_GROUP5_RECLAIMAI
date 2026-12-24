@@ -28,6 +28,7 @@
     <h3>Time and threshold</h3>
     <div class="s4-weights">
       <div><label>Time window (hours)</label><input type="number" step="1" name="time_window_hours" value="{{ s.time_window_hours|round|int }}"><span class="hint">A gap longer than this scores 0 for time.</span></div>
+      <div><label>Photo share (%)</label><input type="number" step="1" name="weight_image" value="{{ s.weight_image|round|int }}"><span class="hint">Used only when both reports have a photo. 0 turns it off.</span></div>
       <div><label>Default relevance threshold (%)</label><input type="number" step="1" name="default_threshold" value="{{ s.default_threshold|round|int }}"><span class="hint">Matches below this are not shown by default.</span></div>
     </div>
     <p style="margin-top:16px"><button class="rc-btn" type="submit">Save settings</button> <a class="rc-btn sec" href="{{ url_for('matching.index') }}">Back to matching</a></p>

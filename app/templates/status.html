@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My reports{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page">
+  <h1>My reports and status</h1>
+  <p class="rc-sub">Every report moves through Reported, Matched, Claimed, Verified, Approved, Handover and Recovered. You are notified when it changes.</p>
+  {% for i in items %}
+  <div class="rc-card">
+    <div class="s4-head">
+      <h3>{{ i.ref }} <small>{{ i.kind|capitalize }} {{ i.report.category }} · {{ i.report.description[:60] }}</small></h3>
+      <span class="rc-badge {{ 'red' if i.rejected else 'green' if i.current == 'Recovered' else 'amber' }}">{{ 'Claim rejected' if i.rejected else i.current }}</span>
+    </div>
+    <ol class="s5-journey">
+      {% for s in i.steps %}<li class="{{ 'done' if s.done and s.name != i.current else 'now' if s.name == i.current }}">{{ s.name }}{% if s.at %}<time>{{ s.at.strftime('%d %b, %H:%M') }}</time>{% endif %}</li>{% endfor %}
+    </ol>
+    {% if i.claim_id %}<a class="rc-btn sm sec" href="{{ url_for('claims.mine') }}">Claim history</a>{% endif %}
+  </div>
+  {% else %}<div class="rc-card rc-empty">You have no reports yet. <a href="{{ url_for('report_lost.index') }}">Report a lost item</a>.</div>{% endfor %}
+</div>
+{% endblock %}

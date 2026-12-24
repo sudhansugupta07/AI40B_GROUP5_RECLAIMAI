@@ -74,6 +74,11 @@
             <p>A report can only be marked complete once it has at least one image.</p>
         </div>
         <form method="POST" action="{{ url_for('upload.complete') }}">
+            <label for="reportPick" style="display:block;font-size:.85rem;margin-bottom:4px">Attach these photos to</label>
+            <select id="reportPick" name="report" required style="margin-bottom:8px;padding:6px;border-radius:8px;max-width:100%">
+                <option value="">Choose one of your reports</option>
+                {% for r in my_reports %}<option value="{{ r.ref }}">{{ r.label }}</option>{% endfor %}
+            </select>
             <button type="submit" class="complete-btn">Complete report</button>
         </form>
     </section>

@@ -1,0 +1,59 @@
+{% from "_icons.html" import icon %}
+{% extends "base.html" %}
+{% block title %}ReclaimAI - Verify email{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css') }}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- LEFT SECTION -->
+    <div class="left">
+
+        <div class="logo">
+            <div class="check">{{ icon('check', 34, 3) }}</div>
+        </div>
+
+        <h1>Reclaim<span>AI</span></h1>
+
+        <p>
+            Connecting what is lost with<br>
+            those who find it — intelligently.
+        </p>
+
+    </div>
+
+
+    <!-- RIGHT SECTION -->
+    <div class="right">
+
+        <div class="login-box">
+
+            <h2 style="margin:0 0 6px">Verify your email</h2>
+            <p style="margin:0 0 16px;color:#4b6268;font-size:.9rem">We sent a 6-digit code to <strong>{{ email }}</strong>. It works for 10 minutes.</p>
+            {% if error %}<div role="alert" style="background:#fdecea;color:#b3261e;border:1px solid #f5c2be;padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:14px;">{{ error }}</div>{% endif %}
+            <form method="POST">
+                <div class="input-group"><label>Verification code</label>
+                    <input type="text" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="123456" style="letter-spacing:.4em;text-align:center;font-size:1.3rem" required></div>
+                <button type="submit" class="login-btn">Verify and continue</button>
+            </form>
+            <form method="POST" action="{{ url_for('auth.resend_code') }}" style="margin-top:10px">
+                <button type="submit" class="login-btn" style="background:#fff;color:#0b4f5c;border:1px solid #0b4f5c">Send a new code</button>
+            </form>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                Wrong email? <a href="{{ url_for('auth.logout') }}">Log out</a> and register again.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
