@@ -1,7 +1,8 @@
 import re
 from difflib import SequenceMatcher
 from flask import render_template, request, abort, flash, redirect, url_for
-from app.controllers.claim_service import ClaimService
+from app.controllers.trust_service import TrustService
+from app.models.claim_model import ClaimModel
 from app.controllers.roles_controller import AccessControl
 from app.models.attribute_model import LostAttributeModel
 from app.models.audit_log_model import AuditLogModel
@@ -48,7 +49,7 @@ class VerificationController:
             confidence, attempts = None, 0
         return {"id": self._ref(row["id"]), "db_id": row["id"], "item": f"{row['category']} - {row['description'][:40]}",
                 "reference": f"LR-{row['lost_report_id']}", "lost_report_id": row["lost_report_id"],
-                "claim_status": row["claim_status"], "status": status, "confidence": confidence, "attempts": attempts}
+                "claim_status": row["claim_status"], "stage": row["stage"], "status": status, "confidence": confidence, "attempts": attempts}
 
     def _build_questions(self, claim):
         """Questions come only from private attributes (not in the public listing)."""
@@ -97,10 +98,11 @@ class VerificationController:
         VerificationModel.save_result(claim["db_id"], "Verified" if passed else "Verification Failed", confidence, attempts)
         user_id = self.access.current_user_id()
         if passed:
-            if claim["claim_status"] in ("review", "pending", "rejected"):
-                ClaimService.activate(claim["db_id"])             # opens the recovery case
+            TrustService.record(user_id, "verification_passed", claim["id"])
+            ClaimModel.log_stage(claim["db_id"], claim["stage"], user_id, f"Passed the private questions ({confidence}%)")
         else:
             UserModel.add_failed_verification(user_id)
+            TrustService.record(user_id, "verification_failed", f"{claim['id']}-{attempts}")
             if attempts >= self.REPEATED_FAILURES:
                 AuditLogModel.log(user_id, "Repeated verification failures", claim["id"])
 

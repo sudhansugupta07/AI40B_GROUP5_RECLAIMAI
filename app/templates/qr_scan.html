@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Found an item?{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint4.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rc-page"><div class="rc-card s5-center">
+  {% if item %}
+    <h1>{{ icon('qr', 26) }} You found someone's item</h1>
+    <p>This code belongs to a registered item:</p>
+    <p><strong>{{ item.name }}</strong><br>{{ item.category }}</p>
+    <p class="rc-sub">The owner's name and contact details are not shown. Report where you found it and we will tell the owner. Thank you for helping.</p>
+    {% if session.get('user_id') %}
+      <a class="rc-btn" href="{{ url_for('report_found.index', qr=token) }}">Report it as found</a>
+    {% else %}
+      <a class="rc-btn" href="{{ url_for('auth.login', next=url_for('report_found.index', qr=token)) }}">Log in to report it</a>
+      <a class="rc-btn sec" href="{{ url_for('auth.register') }}">Create an account</a>
+    {% endif %}
+  {% else %}
+    <h1>This code is not active</h1>
+    <p class="rc-sub">The owner switched it off or replaced it with a new one. If you found something, you can still report it from the website.</p>
+    {% if session.get('user_id') %}<a class="rc-btn" href="{{ url_for('report_found.index') }}">Report a found item</a>{% endif %}
+  {% endif %}
+</div></div>
+{% endblock %}

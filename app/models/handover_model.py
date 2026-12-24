@@ -11,7 +11,7 @@ class HandoverModel(BaseModel):
                 "FROM handovers h JOIN recovery_points p ON p.id = h.recovery_point_id "
                 "JOIN ownership_claims cl ON cl.id = h.claim_id JOIN found_reports f ON f.id = cl.found_report_id ")
     CLAIM_SQL = ("SELECT cl.id, cl.found_report_id, f.category, f.description FROM ownership_claims cl "
-                 "JOIN found_reports f ON f.id = cl.found_report_id WHERE cl.status = 'verified' ")
+                 "JOIN found_reports f ON f.id = cl.found_report_id WHERE cl.stage = 'Approved' ")
 
     @staticmethod
     def _shape(rows):

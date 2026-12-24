@@ -5,6 +5,9 @@ from importlib import import_module
 from flask import Blueprint, session
 from app.routes.notification_routes import NotificationRoutes
 from app.routes.verification_routes import VerificationRoutes
+from app.routes.claims_routes import ClaimsRoutes
+from app.routes.trust_routes import TrustRoutes
+from app.routes.vault_routes import VaultRoutes
 from app.controllers.roles_controller import RolesController, AccessControl
 from app.controllers.notification_controller import NotificationController
 
@@ -24,7 +27,7 @@ def _optional_routes(module, class_name, blueprint_name):
 
 
 class NewFeatures:
-    """Registers the week 1-3 features (matching, roles, attributes + all Sprint 3 pages) in one call."""
+    """Registers the week 1-4 features (matching, roles, attributes, Sprint 3 and Sprint 4 pages) in one call."""
 
     def __init__(self):
         self.routes = [
@@ -34,6 +37,7 @@ class NewFeatures:
             _optional_routes("recovery_points_routes", "RecoveryPointsRoutes", "recovery_points"),
             _optional_routes("photo_compare_routes", "PhotoCompareRoutes", "photo_compare"),
             NotificationRoutes(), VerificationRoutes(),
+            ClaimsRoutes(), VaultRoutes(), TrustRoutes(),                                    # Sprint 4
         ]
         self.roles_controller = RolesController()
         self.notifications = NotificationController()

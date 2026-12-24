@@ -6,7 +6,7 @@
 .tracker.slim .step{font-weight:600;color:var(--text);gap:8px}
 .tracker.slim .step.pending{color:var(--muted)}
 .tracker.slim .node{display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600}
-.tracker.slim .step.done .node::after{content:"✓"}
+.tracker.slim .step.done .node::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .tracker.slim .step.current .node::after,.tracker.slim .step.pending .node::after{content:attr(data-n)}
 .tracker.slim .step.current{color:var(--text)}
 .tracker.slim .step.pending::before{background:var(--line)}

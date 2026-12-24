@@ -1,3 +1,4 @@
+"""Plain MySQL access with PyMySQL. No ORM: every model writes its own SQL."""
 import os
 import pymysql
 from pymysql.cursors import DictCursor
@@ -24,7 +25,7 @@ class Database:
             host=cls._cfg("MYSQL_HOST", "localhost"),
             port=int(cls._cfg("MYSQL_PORT", 3306)),
             user=cls._cfg("MYSQL_USER", "root"),
-            password=cls._cfg("MYSQL_PASSWORD", "15507"),
+            password=cls._cfg("MYSQL_PASSWORD", "root"),
             database=cls._cfg("MYSQL_DATABASE") if with_database else None,
             charset="utf8mb4",
             cursorclass=DictCursor,
@@ -95,7 +96,7 @@ class Database:
         name = cls._cfg("MYSQL_DATABASE")
         conn = cls.connect(with_database=False)
         with conn.cursor() as cur:
-            cur.execute(f"CREATE DATABASE IF NOT EXISTS  {name}  CHARACTER SET utf8mb4")
+            cur.execute(f"CREATE DATABASE IF NOT EXISTS `{name}` CHARACTER SET utf8mb4")
         conn.commit()
         conn.close()
 
@@ -117,7 +118,21 @@ class Database:
         ("lost_reports", "removed", "TINYINT(1) NOT NULL DEFAULT 0"),
         ("found_reports", "flagged", "TINYINT(1) NOT NULL DEFAULT 0"),
         ("found_reports", "removed", "TINYINT(1) NOT NULL DEFAULT 0"),
+        ("users", "trust_score", "INT NOT NULL DEFAULT 50"),
+        ("ownership_claims", "stage",
+         "ENUM('Submitted','Under Review','Verification','Approved','Rejected') NOT NULL DEFAULT 'Submitted'"),
+        ("ownership_claims", "rejection_reason", "VARCHAR(255) NULL"),
     ]
+
+    # Run once, right after the column in the key is added to an existing database
+    BACKFILL = {
+        ("ownership_claims", "stage"): [
+            "UPDATE ownership_claims SET stage = CASE status WHEN 'verified' THEN 'Approved' WHEN 'review' THEN 'Under Review' "
+            "WHEN 'rejected' THEN 'Rejected' ELSE 'Submitted' END",
+            "INSERT INTO claim_history (claim_id, stage, actor_id, note) "
+            "SELECT id, stage, user_id, 'Imported from the earlier version' FROM ownership_claims",
+        ],
+    }
 
     @classmethod
     def migrate(cls):
@@ -128,7 +143,9 @@ class Database:
                 cur.execute("SELECT COUNT(*) AS n FROM information_schema.COLUMNS "
                             "WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s", (name, table, column))
                 if cur.fetchone()["n"] == 0:
-                    cur.execute(f"ALTER TABLE  {table}  ADD COLUMN  {column}  {definition}")
+                    cur.execute(f"ALTER TABLE `{table}` ADD COLUMN `{column}` {definition}")
+                    for statement in cls.BACKFILL.get((table, column), []):
+                        cur.execute(statement)
         conn.commit()
         conn.close()
 
@@ -202,5 +219,39 @@ class Database:
                             cur.execute("INSERT INTO lost_report_attributes (lost_report_id, attr_key, attr_value) VALUES (%s,'colour',%s)",
                                         (row["id"], colour))
                             break
+        conn.commit()
+        conn.close()
+
+    @classmethod
+    def seed_sprint4(cls):
+        """Place coordinates for distance matching and a few vault items. Safe to run again."""
+        conn = cls.connect()
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) AS n FROM areas")
+            if cur.fetchone()["n"] == 0:
+                cur.executemany(
+                    "INSERT INTO areas (name, keywords, lat, lng) VALUES (%s,%s,%s,%s)",
+                    [("College campus", "library,canteen,main gate,admin block,campus,reception", 27.6685, 85.3203),
+                     ("Thamel", "thamel,tridevi", 27.7154, 85.3123),
+                     ("Durbar Square", "durbar,basantapur,hanuman dhoka", 27.7042, 85.3075),
+                     ("New Road", "new road,newroad,ratna park,ratnapark,bishal bazar", 27.7040, 85.3119),
+                     ("Patan", "patan,lagankhel,jawalakhel,pulchowk,lalitpur", 27.6683, 85.3206),
+                     ("Boudhanath", "boudha,boudhanath,jorpati", 27.7215, 85.3620),
+                     ("Swayambhunath", "swayambhu,swoyambhu,monkey temple", 27.7149, 85.2906),
+                     ("Bhaktapur", "bhaktapur", 27.6710, 85.4298),
+                     ("Pashupatinath", "pashupati,gaushala,tilganga", 27.7109, 85.3488),
+                     ("Airport", "airport,sinamangal,tribhuvan intl", 27.6966, 85.3591),
+                     ("Baneshwor", "baneshwor,baneswor,minbhawan", 27.6914, 85.3420),
+                     ("Lazimpat", "lazimpat,lainchaur,narayanhiti", 27.7220, 85.3240),
+                     ("Balaju", "balaju", 27.7350, 85.3040),
+                     ("Kalanki", "kalanki,kalimati,tahachal", 27.6934, 85.2814),
+                     ("Koteshwor", "koteshwor,tinkune", 27.6784, 85.3494),
+                     ("Kirtipur", "kirtipur", 27.6785, 85.2778)])
+            cur.execute("SELECT COUNT(*) AS n FROM vault_items")
+            if cur.fetchone()["n"] == 0:
+                cur.executemany(
+                    "INSERT INTO vault_items (user_id, name, category, description, identifying_details, usual_location) VALUES (%s,%s,%s,%s,%s,%s)",
+                    [(1, "College backpack", "Bag / Backpack", "Black backpack with a laptop sleeve", "elephant keychain, torn inside lining", "Library"),
+                     (1, "Samsung Galaxy phone", "Electronics", "Black Samsung phone with a blue case", "cat sticker on the back", "Thamel")])
         conn.commit()
         conn.close()

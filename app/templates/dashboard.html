@@ -18,6 +18,16 @@
         </div>
     </section>
 
+    {% if latest %}
+    <section class="stats" style="grid-template-columns:1fr">
+        <a class="stat" href="{{ url_for('status.index') }}" style="text-decoration:none;color:inherit;text-align:left">
+            <span class="label">Current status of your latest report</span>
+            <span class="num" style="font-size:1.3rem">{{ latest.ref }} &middot; {{ 'Claim rejected' if latest.rejected else latest.current }}</span>
+            <span class="label">{{ latest.report.description[:70] }} &middot; see the full timeline</span>
+        </a>
+    </section>
+    {% endif %}
+
     <section class="stats">
         <div class="stat"><span class="num">{{ stats.active }}</span><span class="label">Active reports</span></div>
         <div class="stat"><span class="num">{{ stats.matches }}</span><span class="label">AI matches</span></div>
@@ -123,7 +133,55 @@
             <p>Review reports that look like the same incident and merge or keep them apart.</p>
         </a>
 
+        <a class="feature" href="{{ url_for('vault.index') }}">
+            <span class="icon">{{ icon('archive', 22) }}</span>
+            <h3>Belongings vault</h3>
+            <p>Register your valuables once, then report one lost in a single click.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('map.index') }}">
+            <span class="icon">{{ icon('map', 22) }}</span>
+            <h3>Map</h3>
+            <p>See lost items, found items and recovery points on a map.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('status.index') }}">
+            <span class="icon">{{ icon('clock', 22) }}</span>
+            <h3>My reports and status</h3>
+            <p>Follow every report from Reported to Recovered.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('claims.mine') }}">
+            <span class="icon">{{ icon('clipboard', 22) }}</span>
+            <h3>My claims</h3>
+            <p>Follow each claim from submitted to approved and see any rejection reason.</p>
+        </a>
+
+        <a class="feature" href="{{ url_for('trust.profile') }}">
+            <span class="icon">{{ icon('award', 22) }}</span>
+            <h3>Trust score</h3>
+            <p>Your score grows with confirmed recoveries and verified activity.</p>
+        </a>
+
+        {% if current_role in ['staff', 'admin'] %}
+        <a class="feature" href="{{ url_for('analytics.index') }}">
+            <span class="icon">{{ icon('bar-chart', 22) }}</span>
+            <h3>Analytics</h3>
+            <p>Most-lost categories, common places, recovery rate and a hotspot heatmap.</p>
+        </a>
+        <a class="feature" href="{{ url_for('claims.review') }}">
+            <span class="icon">{{ icon('shield', 22) }}</span>
+            <h3>Claim review</h3>
+            <p>Move claims through review and verification, then approve or reject them.</p>
+        </a>
+        {% endif %}
+
         {% if current_role == 'admin' %}
+        <a class="feature" href="{{ url_for('matching.settings') }}">
+            <span class="icon">{{ icon('sliders', 22) }}</span>
+            <h3>Match settings</h3>
+            <p>Change the factor weights, distance radius and time window used for scoring.</p>
+        </a>
         <a class="feature" href="{{ url_for('roles.roles_page') }}">
             <span class="icon">{{ icon('users', 22) }}</span>
             <h3>Roles and access</h3>

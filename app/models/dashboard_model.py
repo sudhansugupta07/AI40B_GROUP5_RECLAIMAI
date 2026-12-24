@@ -19,7 +19,7 @@ class DashboardModel:
         claims = one(
             "SELECT COUNT(*) AS n FROM ownership_claims cl "
             "LEFT JOIN recovery_cases rc ON rc.claim_id = cl.id "
-            "WHERE cl.user_id = %s AND (cl.status IN ('pending', 'review') OR (cl.status = 'verified' AND rc.stage < 4))",
+            "WHERE cl.user_id = %s AND (cl.stage IN ('Submitted', 'Under Review', 'Verification') OR (cl.stage = 'Approved' AND rc.stage < 4))",
             (user_id,))
         recovered = one(
             "SELECT (SELECT COUNT(*) FROM lost_reports WHERE user_id = %s AND status = 'recovered') + "

@@ -58,15 +58,20 @@
 
         <!-- RESULT PANEL -->
         {% if claim %}
-        <div class="result {{ 'ok' if claim.status == 'verified' else 'review' }}" id="result" aria-live="polite">
-          {% if claim.status == 'verified' %}
-            <strong>Ownership verified.</strong> Chat with the finder and book a safe handover.
+        <div class="result {{ 'ok' if claim.stage == 'Approved' else 'review' }}" id="result" aria-live="polite">
+          {% if claim.stage == 'Approved' %}
+            <strong>Claim approved.</strong> Chat with the finder and book a safe handover.
             {% if case %}<p><a class="btn-primary" href="{{ url_for('recovery.index', case_id=case.id) }}">Open recovery tracking</a></p>{% endif %}
-          {% elif claim.status == 'review' %}
-            <strong>Sent for staff review.</strong> Your answers were only a partial match. We'll notify you.
+          {% elif claim.stage == 'Rejected' %}
+            <strong>Claim rejected.</strong> Reason: {{ claim.rejection_reason }}
+          {% elif claim.stage == 'Verification' %}
+            <strong>Verification in progress.</strong> A reviewer is checking your answers.
+          {% elif claim.stage == 'Under Review' %}
+            <strong>Under review.</strong> A staff member is looking at your claim.
           {% else %}
-            <strong>Verification failed.</strong> Your answers did not match the item.
+            <strong>Claim submitted.</strong> A staff member will review it soon.
           {% endif %}
+          <p><a href="{{ url_for('claims.mine') }}">See the full status history</a></p>
         </div>
         {% endif %}
       </section>
@@ -88,7 +93,7 @@
           <div><dt>Match confidence:</dt><dd id="matchConf">{{ match_score }}%</dd></div>
           <div><dt>Verification confidence:</dt><dd id="verifConf">{{ (claim.verification_confidence ~ '%') if claim else 'Pending' }}</dd></div>
         </dl>
-        <div class="meter" aria-hidden="true"><span id="meterFill" style="width: {{ claim.verification_confidence if claim else 0 }}%"></span></div>
+        <div class="meter" aria-hidden="true"><span id="meterFill" style="width: {% if claim %}{{ claim.verification_confidence }}{% else %}0{% endif %}%"></span></div>
         <span class="badge">Answers are stored privately</span>
         <span class="badge">Never shown to the finder</span>
       </aside>

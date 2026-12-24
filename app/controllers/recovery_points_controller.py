@@ -1,6 +1,7 @@
 from datetime import datetime
 from flask import render_template, request, redirect, url_for, abort, flash
 from app.controllers.roles_controller import AccessControl
+from app.controllers.trust_service import TrustService
 from app.models.audit_log_model import AuditLogModel
 from app.models.handover_model import HandoverModel
 from app.models.recovery_case_model import RecoveryCaseModel
@@ -83,5 +84,6 @@ class RecoveryPointsController:
         if case:
             RecoveryCaseModel.mark_handed_over(case["id"])
             RecoveryCaseModel.add_message(case["id"], "Staff confirmed the handover. Case closed.")
+            TrustService.award_recovery(case["id"])
         AuditLogModel.log(self.access.current_user_id(), "Handover confirmed", f"#{handover_id} CL-{handover['claim_id']}")
         return self._back("Handover confirmed as completed.")

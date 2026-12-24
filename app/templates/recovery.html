@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Recovery Tracking &amp; Secure Chat{% endblock %}
 
 {% block head %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/recovery.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sprint5.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -50,6 +52,11 @@
         </div>
         {% endfor %}
       </div>
+      <details class="s5-report"><summary>{{ icon('flag', 14) }} Report this chat</summary>
+        <form method="post" action="{{ url_for('recovery.report_chat', case_id=case.id) }}" style="display:flex;gap:8px;margin-top:8px">
+          <input type="text" name="reason" maxlength="255" placeholder="What is wrong? (abuse, suspicious behaviour...)" required style="flex:1;padding:7px;border:1px solid #d1d5db;border-radius:8px">
+          <button class="btn-primary" type="submit">Report</button>
+        </form></details>
       {% if case.stage < 4 %}
       <form class="composer" id="chatForm" method="post" action="{{ url_for('recovery.send_message', case_id=case.id) }}" autocomplete="off">
         <input type="text" id="chatInput" name="message" placeholder="Type a message..." aria-label="Type a message" maxlength="300">
@@ -64,6 +71,9 @@
       <div class="map" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="pin"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#f2994a"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
       </div>
+      {% if counterpart %}
+      <p class="muted" id="counterpartTrust"><a href="{{ url_for('trust.user_trust', user_id=counterpart.id) }}">{{ counterpart.role }}</a> trust score: <strong>{{ counterpart.score }}/100</strong> ({{ counterpart.level }})</p>
+      {% endif %}
       <h3 id="pointName">{{ case.point_name or 'To be confirmed' }}</h3>
       <p class="muted">Verified recovery point · Open 9 AM – 5 PM</p>
       {% if case.stage >= 4 %}
