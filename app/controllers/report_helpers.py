@@ -30,6 +30,52 @@ class ReportHelpers:
                                                       "brand": extracted["brand"], "model": extracted["model"]})
 
     @classmethod
+    def enrich(cls, kind, report_id, location, description, category):
+        """After a report is saved: coordinates (OpenStreetMap), colour and brand, the AI category confidence and the
+        word meanings (Datamuse). Every step is optional - a failure here never stops the report from being saved."""
+        from app.controllers.attribute_extraction_controller import AttributeExtractionController
+        from app.controllers.classifier_service import CategoryClassifier
+        from app.controllers.geocode_service import GeocodeService
+        from app.controllers.semantic_service import SemanticMatcher
+        from app.database import Database
+        table = GeocodeService.TABLES[kind]
+        try:
+            GeocodeService.locate_report(kind, report_id, location)
+        except Exception:
+            pass
+        try:
+            extracted = AttributeExtractionController().extract(description)
+            known = set(AttributeExtractionController.COLOURS) | set(AttributeExtractionController.COLOUR_ALIASES)
+            colour = next((w for w in description.lower().replace(",", " ").split() if w in known), "")
+            confidence = CategoryClassifier.confidence_for(description, category)
+            Database.execute(f"UPDATE `{table}` SET colour = %s, brand = %s, category_confidence = %s, needs_review = %s WHERE id = %s",
+                             (colour or None, extracted["brand"] or None, confidence, 1 if category == "Other" else 0, report_id))
+        except Exception:
+            pass
+        try:
+            SemanticMatcher.warm(description)
+        except Exception:
+            pass
+
+    @classmethod
+    def backfill_offline(cls):
+        """Colour, brand, category confidence and map position for reports saved before these existed (no internet needed)."""
+        from app.controllers.attribute_extraction_controller import AttributeExtractionController
+        from app.controllers.classifier_service import CategoryClassifier
+        from app.controllers.geocode_service import GeocodeService
+        from app.database import Database
+        GeocodeService.fill_missing(limit=100000, network=False)
+        known = set(AttributeExtractionController.COLOURS) | set(AttributeExtractionController.COLOUR_ALIASES)
+        for kind, table in GeocodeService.TABLES.items():
+            for row in Database.fetch_all(f"SELECT id, description, category FROM `{table}` WHERE category_confidence IS NULL"):
+                extracted = AttributeExtractionController().extract(row["description"])
+                colour = next((w for w in row["description"].lower().replace(",", " ").split() if w in known), "")
+                Database.execute(f"UPDATE `{table}` SET colour = %s, brand = %s, category_confidence = %s, needs_review = %s WHERE id = %s",
+                                 (colour or None, extracted["brand"] or None,
+                                  CategoryClassifier.confidence_for(row["description"], row["category"]),
+                                  1 if row["category"] == "Other" else 0, row["id"]))
+
+    @classmethod
     def save_images(cls, files):
         """Compress and store the uploaded photos (JPEG/PNG, max N). Returns the saved file names."""
         uploader = UploadController()
