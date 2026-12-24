@@ -4,7 +4,8 @@ from app.models.base_model import BaseModel
 
 class FoundReportModel(BaseModel):
     table = "found_reports"
-    columns = ("user_id", "category", "found_at", "location", "description", "custody", "recovery_point_id", "status")
+    columns = ("user_id", "category", "found_at", "location", "description", "custody", "recovery_point_id", "status",
+               "flagged", "removed", "lat", "lng", "colour", "brand", "category_confidence", "needs_review", "vault_item_id")
 
     @classmethod
     def open_reports(cls, exclude_user_id=None):
