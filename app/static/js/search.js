@@ -36,7 +36,7 @@
     d.appendChild(shape(i));
     var det = document.createElement('div'); det.className = 'item-details';
     var h = document.createElement('h3'); h.textContent = i.title + ' ';
-    var s = document.createElement('span'); s.textContent = '(' + (i.kind === 'lost' ? 'Lost' : 'Found') + ')'; if (i.kind === 'lost') s.className = 'lost'; h.appendChild(s);
+    var s = document.createElement('span'); s.textContent = '(' + (i.status === 'recovered' ? (i.kind === 'lost' ? 'Recovered' : 'Handed over') : (i.kind === 'lost' ? 'Lost' : 'Found')) + ')'; if (i.kind === 'lost') s.className = 'lost'; h.appendChild(s);
     var p = document.createElement('p'); p.textContent = i.location + ' · ' + i.date + (i.distance_km != null ? ' · ' + i.distance_km + ' km' : '');
     det.appendChild(h); det.appendChild(p);
     if (input.value.trim()) { var m = document.createElement('div'); m.className = 'match'; m.textContent = 'Match ' + i.relevance + '%'; det.appendChild(m); }
@@ -77,6 +77,7 @@
     var btn = document.getElementById('interestedButton');
     btn.textContent = i.kind === 'found' ? "This might be mine" : 'I found this';
     btn.onclick = function () { location.href = i.kind === 'found' ? '/ownership?found_id=' + i.id : '/report/found'; };
+    btn.style.display = i.status === 'recovered' ? 'none' : '';
     modal.hidden = false;
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); run(); });

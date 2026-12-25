@@ -18,7 +18,7 @@ class ClassificationController:
         "Clothing", "Documents or ID", "Jewellery or watch", "Books or stationery", "Other",
     ]
 
-    RECOVERY_POINTS = ["Reception", "Library", "Main Gate", "Admin Office", "Canteen"]
+    RECOVERY_POINTS = ["Block C Library Reception", "Main Gate Security Desk", "Block A Admin Office", "Block H Canteen Counter", "Block H Security Desk"]
 
     CUSTODY = {
         "personal": "Held personally by the finder",

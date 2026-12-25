@@ -209,3 +209,8 @@ body {
     }
 
 }
+
+/* full-screen auth pages: no dark border, message floats on top */
+body { display: block; margin: 0 !important; padding: 0 !important; background: #f3f7f8 !important; }
+.container { width: 100%; min-height: 100vh; }
+.flash-wrap { position: fixed; top: 16px; right: 16px; z-index: 20; margin: 0; padding: 0; max-width: 320px; }

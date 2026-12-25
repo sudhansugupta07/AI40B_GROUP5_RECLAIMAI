@@ -15,6 +15,12 @@
         <a class="rc-btn sm {{ '' if show=='unread' else 'sec' }}" href="?show=unread">Unread</a>
         <form method="post" action="{{ url_for('notifications.mark_all') }}" class="rc-inline"><button class="rc-btn sm sec">Mark all read</button></form>
       </div>
+      {% for u in updates %}<div class="rc-card nt-item {{ '' if u.read else 'nt-unread' }}">
+        <div><strong>{{ u.title }}</strong><br><span>{{ u.text }}</span><br><small>{{ u.created }}</small></div>
+        <div>
+          {% if u.link %}<a class="rc-btn sm" href="{{ u.link }}">Open</a>{% endif %}
+          {% if not u.read %}<form method="post" action="{{ url_for('notifications.mark_update_read', uid=u.id) }}" class="rc-inline"><button class="rc-btn sm sec">Mark read</button></form>{% endif %}
+        </div></div>{% endfor %}
       {% for n in items %}<div class="rc-card nt-item {{ '' if n.read else 'nt-unread' }}">
         <div><strong>{{ n.title }}</strong> <span class="rc-badge {{ 'green' if n.score>=80 else 'amber' }}">{{ n.score }}%</span><br>
           <span>{{ n.text }}</span><br><small>{{ n.created }}</small></div>
@@ -22,7 +28,8 @@
           <a class="rc-btn sm" href="{{ url_for('matching.index') }}">View match</a>
           {% if not n.read %}<form method="post" action="{{ url_for('notifications.mark_read', nid=n.id) }}" class="rc-inline"><button class="rc-btn sm sec">Mark read</button></form>{% endif %}
         </div></div>
-      {% else %}<div class="rc-card rc-empty">No alerts yet. We will tell you as soon as something matches.</div>{% endfor %}
+      {% endfor %}
+      {% if not items and not updates %}<div class="rc-card rc-empty">No alerts yet. We will tell you as soon as something matches.</div>{% endif %}
     </div>
     <div class="rc-card rc-form"><h3>Alert settings</h3>
       <form method="post" action="{{ url_for('notifications.save_settings') }}">

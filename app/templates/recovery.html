@@ -31,9 +31,15 @@
     </ol>
     <p class="stage-note" id="stageNote" aria-live="polite">{{ note }}</p>
 
-    {% if (is_staff or user_id == case.claimant_id) and case.stage == 3 %}
+    {% if case.stage == 3 %}
     <form method="post" action="{{ url_for('recovery.confirm_handover', case_id=case.id) }}" class="demo-row">
-      <button class="btn-primary" type="submit">{{ "Confirm handover (staff)" if is_staff else "I received my item" }}</button>
+      {% if is_staff %}
+      <button class="btn-primary" type="submit">Confirm handover (staff)</button>
+      {% else %}
+      <input type="text" name="otp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit OTP" aria-label="Handover OTP">
+      <button class="btn-primary" type="submit">Complete handover</button>
+      {% endif %}
+      <button class="btn-primary" type="submit" name="action" value="send" formnovalidate>Send OTP</button>
     </form>
     {% endif %}
   </section>
@@ -79,7 +85,7 @@
       {% if case.stage >= 4 %}
         <span class="badge badge-ok" id="handoverBadge">Handed over</span>
       {% else %}
-        <span class="badge badge-warn" id="handoverBadge">Staff will confirm handover</span>
+        <span class="badge badge-warn" id="handoverBadge">Confirmed with OTP</span>
       {% endif %}
       {% if case.slot_at %}<p class="slot" id="slotInfo">Booked: {{ case.slot_at.strftime('%a %d %b, %H:%M') }}</p>{% endif %}
       {% if case.stage < 4 and user_id == case.claimant_id %}

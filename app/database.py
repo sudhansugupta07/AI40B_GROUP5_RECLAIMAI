@@ -175,7 +175,7 @@ class Database:
                     [("Sita Gurung", "sita@mail.com", "9800000001", hashed, "user"),
                      ("Ram Thapa", "ram@mail.com", "9800000002", hashed, "finder"),
                      ("Maya Shrestha", "maya@mail.com", "9800000003", hashed, "staff"),
-                     ("Admin Karki", "admin@mail.com", "9800000004", hashed, "admin"),
+                     ("Admin", "admin@mail.com", "9800000004", hashed, "admin"),
                      ("Bikash Rai", "bikash@mail.com", "9800000005", hashed, "user")])
                 cur.execute("UPDATE users SET failed_verifications = 4 WHERE email = 'bikash@mail.com'")
 
@@ -183,21 +183,21 @@ class Database:
             if cur.fetchone()["n"] == 0:
                 cur.executemany(
                     "INSERT INTO recovery_points (name, address, type, phone, lat, lng, verified) VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                    [("Library Reception", "Main Library, Ground Floor", "Campus", "+977-1-5521001", 27.6683, 85.3206, 1),
-                     ("Main Gate Security Desk", "Main Gate", "Campus", "+977-1-5521002", 27.6690, 85.3210, 1),
-                     ("Admin Office", "Admin Block", "Campus", "+977-1-5521003", 27.6687, 85.3199, 1),
-                     ("Canteen Counter", "Canteen", "Campus", "+977-1-5521004", 27.6680, 85.3202, 1),
-                     ("Patan Campus Security Office", "Lagankhel, Lalitpur", "Campus", "+977-1-5521111", 27.6683, 85.3206, 0)])
+                    [("Block C Library Reception", "Block C, Ground Floor, Softwarica College", "Campus", "+977-900-4817263", 27.7046, 85.3271, 1),
+                     ("Main Gate Security Desk", "Main Gate, Softwarica College", "Campus", "+977-900-7352914", 27.7043, 85.3268, 1),
+                     ("Block A Admin Office", "Block A, Softwarica College", "Campus", "+977-900-2968435", 27.7045, 85.3272, 1),
+                     ("Block H Canteen Counter", "Block H, Softwarica College", "Campus", "+977-900-6143879", 27.7047, 85.3269, 1),
+                     ("Block H Security Desk", "Block H, Ground Floor, Softwarica College", "Campus", "+977-900-8526197", 27.7044, 85.3273, 0)])
 
             cur.execute("SELECT COUNT(*) AS n FROM lost_reports")
             if cur.fetchone()["n"] == 0:
                 cur.execute(
                     "INSERT INTO lost_reports (user_id, category, lost_at, location, description, unique_marks, contact_pref) "
-                    "VALUES (1,'Bag / Backpack', NOW() - INTERVAL 2 DAY, 'Library, second floor', "
+                    "VALUES (1,'Bag / Backpack', NOW() - INTERVAL 2 DAY, 'Block C Library, second floor', "
                     "'Black backpack with a laptop sleeve', 'elephant keychain, torn inside lining', 'In-app messaging only')")
                 cur.execute(
                     "INSERT INTO found_reports (user_id, category, found_at, location, description, custody, recovery_point_id) "
-                    "VALUES (2,'Bag / Backpack', NOW() - INTERVAL 1 DAY, 'Library, near the reading tables', "
+                    "VALUES (2,'Bag / Backpack', NOW() - INTERVAL 1 DAY, 'Block C Library, near the reading tables', "
                     "'Black backpack with laptop compartment', 'dropped', 1)")
         conn.commit()
         conn.close()
@@ -212,12 +212,12 @@ class Database:
                 cur.executemany(
                     "INSERT INTO lost_reports (user_id, category, lost_at, location, description, unique_marks) "
                     "VALUES (%s,%s, NOW() - INTERVAL %s HOUR, %s, %s, %s)",
-                    [(5, "Electronics", 51, "Durbar Square, Kathmandu", "Black Samsung Galaxy phone, blue cover", "cat sticker on the back"),
-                     (1, "Electronics", 48, "Kathmandu Durbar Square", "Black Samsung Galaxy phone with blue case", "cat sticker on the back"),
-                     (5, "Other", 24, "Online", "Free iPhone giveaway click link", None)])
+                    [(5, "Electronics", 51, "Block A, ground floor", "Black Samsung Galaxy phone, blue cover", "cat sticker on the back"),
+                     (1, "Electronics", 48, "Block A corridor", "Black Samsung Galaxy phone with blue case", "cat sticker on the back"),
+                     (5, "Other", 24, "Block C", "Free iPhone giveaway click link", None)])
                 cur.execute(
                     "INSERT INTO found_reports (user_id, category, found_at, location, description, custody, recovery_point_id) "
-                    "VALUES (2,'Electronics', NOW() - INTERVAL 24 HOUR, 'Basantapur, Kathmandu', "
+                    "VALUES (2,'Electronics', NOW() - INTERVAL 24 HOUR, 'Block A, near the stairs', "
                     "'Black Samsung phone with blue case found on bench', 'held', NULL)")
             # private details used by the ownership-verification questions
             cur.execute("SELECT id, description, unique_marks FROM lost_reports")
@@ -244,7 +244,7 @@ class Database:
             if cur.fetchone()["n"] == 0:
                 cur.executemany(
                     "INSERT INTO areas (name, keywords, lat, lng) VALUES (%s,%s,%s,%s)",
-                    [("College campus", "library,canteen,main gate,admin block,campus,reception", 27.6685, 85.3203),
+                    [("College campus", "softwarica,block a,block c,block h,library,canteen,main gate,admin,campus,reception", 27.7045, 85.327),
                      ("Thamel", "thamel,tridevi", 27.7154, 85.3123),
                      ("Durbar Square", "durbar,basantapur,hanuman dhoka", 27.7042, 85.3075),
                      ("New Road", "new road,newroad,ratna park,ratnapark,bishal bazar", 27.7040, 85.3119),
@@ -265,7 +265,6 @@ class Database:
                 cur.executemany(
                     "INSERT INTO vault_items (user_id, name, category, description, identifying_details, usual_location) VALUES (%s,%s,%s,%s,%s,%s)",
                     [(1, "College backpack", "Bag / Backpack", "Black backpack with a laptop sleeve", "elephant keychain, torn inside lining", "Library"),
-                     (1, "Samsung Galaxy phone", "Electronics", "Black Samsung phone with a blue case", "cat sticker on the back", "Thamel")])
+                     (1, "Samsung Galaxy phone", "Electronics", "Black Samsung phone with a blue case", "cat sticker on the back", "Block H")])
         conn.commit()
         conn.close()
-

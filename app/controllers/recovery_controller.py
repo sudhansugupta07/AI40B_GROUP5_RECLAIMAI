@@ -1,6 +1,8 @@
+import hashlib
+import hmac
 import re
 from datetime import datetime, timedelta
-from flask import render_template, request, redirect, url_for, flash, abort
+from flask import render_template, request, redirect, url_for, flash, abort, current_app
 from app.controllers.roles_controller import AccessControl
 from app.controllers.status_service import StatusService
 from app.controllers.trust_service import TrustService
@@ -15,7 +17,7 @@ class RecoveryController:
     NOTES = {
         1: "A potential match was found.",
         2: "Ownership is verified. Chat with the finder and book a handover slot.",
-        3: "Handover slot booked. Staff will confirm the handover in person.",
+        3: "Handover slot booked. When you meet, both of you enter the OTP to complete it.",
         4: "Item handed over. Case closed.",
     }
     CONTACT_PATTERN = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\+?\d[\d\s().-]{6,}\d")
@@ -83,7 +85,6 @@ class RecoveryController:
         if cleaned != body:
             flash("For your safety, phone numbers and email addresses are hidden. Arrange the handover through staff.", "error")
         if cleaned:
-            
             sender = self.access.current_user_id()
             RecoveryCaseModel.add_message(case["id"], cleaned, sender)
             for person in {case["claimant_id"], case["finder_id"]} - {sender}:
@@ -113,7 +114,8 @@ class RecoveryController:
         RecoveryCaseModel.book_slot(case["id"], slot)
         StatusService.notify(case["finder_id"], "A handover was booked", f"{slot.strftime('%a %d %b, %H:%M')} at {case['point_name']}.", "/recovery")
         RecoveryCaseModel.add_message(case["id"], f"Handover booked for {slot.strftime('%a %d %b, %H:%M')} at {case['point_name']}.")
-        flash("Handover slot booked.")
+        self._send_code(case)
+        flash("Handover slot booked. An OTP was sent to you and the finder.")
         return redirect(url_for("recovery.index", case_id=case_id))
 
     def report_chat(self, case_id):
@@ -127,19 +129,50 @@ class RecoveryController:
             flash("Thank you. A staff member will review this chat.")
         return redirect(url_for("recovery.index", case_id=case["id"]))
 
+    @staticmethod
+    def _handover_code(case_id):
+        """Same 6-digit code for owner and finder. Derived from SECRET_KEY, so no new table is needed."""
+        digest = hmac.new(str(current_app.secret_key).encode(), f"handover:{case_id}".encode(), hashlib.sha256)
+        return f"{int(digest.hexdigest(), 16) % 1000000:06d}"
+
+    def _send_code(self, case):
+        for person in {case["claimant_id"], case["finder_id"]}:
+            StatusService.notify(person, "Your handover OTP",
+                                 f"OTP: {self._handover_code(case['id'])}. Enter it only when you meet for the handover.",
+                                 f"/recovery?case_id={case['id']}")
+
     def confirm_handover(self, case_id):
         case = self._load_case(case_id)
-        if not self._is_staff() and self.access.current_user_id() != case["claimant_id"]:
-            abort(403)
-        if case["stage"] >= 4:
-            flash("This case is already closed.", "error")
-        elif case["stage"] < 3:
-            flash("Book a handover slot first.", "error")
-        else:
-            RecoveryCaseModel.mark_handed_over(case["id"])
-            RecoveryCaseModel.add_message(case["id"], "Handover confirmed. Case closed.")
-            TrustService.award_recovery(case["id"])
-            for person in {case["claimant_id"], case["finder_id"]}:
-                StatusService.notify(person, "Item handed over", "The handover was confirmed and the case is closed. Thank you.", "/status")
-            flash("Handover confirmed.")
-        return redirect(url_for("recovery.index", case_id=case_id))
+        back = redirect(url_for("recovery.index", case_id=case_id))
+        if case["stage"] != 3:
+            flash("This case is already closed." if case["stage"] >= 4 else "Book a handover slot first.", "error")
+            return back
+        if request.form.get("action") == "send":
+            self._send_code(case)
+            flash("OTP sent to the owner and the finder. Check Alerts or your email.")
+            return back
+        if not self._is_staff():                       # staff can still close a case without the OTP
+            me = self.access.current_user_id()
+            role, other = ("owner", "finder") if me == case["claimant_id"] else ("finder", "owner")
+            log = [m["body"] for m in RecoveryCaseModel.messages(case["id"]) if m["kind"] == "system"]
+            wrong = f"Wrong OTP entered by the {role}."
+            if log.count(wrong) >= 5:
+                flash("Too many wrong tries. Ask staff to confirm this handover.", "error")
+                return back
+            if request.form.get("otp", "").strip() != self._handover_code(case["id"]):
+                RecoveryCaseModel.add_message(case["id"], wrong)
+                flash("Wrong OTP.", "error")
+                return back
+            mine = f"OTP confirmed by the {role}."
+            if mine not in log:
+                RecoveryCaseModel.add_message(case["id"], mine)
+            if f"OTP confirmed by the {other}." not in log:
+                flash(f"OTP correct. Waiting for the {other} to enter it.")
+                return back
+        RecoveryCaseModel.mark_handed_over(case["id"])
+        RecoveryCaseModel.add_message(case["id"], "Handover confirmed. Case closed.")
+        TrustService.award_recovery(case["id"])
+        for person in {case["claimant_id"], case["finder_id"]}:
+            StatusService.notify(person, "Item handed over", "The handover was confirmed and the case is closed. Thank you.", "/status")
+        flash("Handover completed.")
+        return back

@@ -36,7 +36,7 @@
 
             <!-- LOGIN AND REGISTER -->
             <div class="tabs">
-                <button type="button" onclick="location.href='{{ url_for('auth.login') }}'">Login</button>
+                <button type="button" data-login-url="{{ url_for('auth.login') }}" onclick="location.href=this.dataset.loginUrl">Login</button>
                 <button type="button" class="active">Register</button>
             </div>
 
